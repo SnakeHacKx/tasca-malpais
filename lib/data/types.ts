@@ -61,7 +61,7 @@ export interface Dish {
   /** Céntimos enteros: 650 = 6,50 €. */
   priceCents: number;
   image: string;
-  /** Ids estables, en el orden del catálogo. */
+  /** Ids estables, en el orden de presentación del plato (el de Figma P3), no necesariamente el del catálogo. */
   allergens: AllergenId[];
   /** Etiqueta "Recomendado". */
   recommended: boolean;
