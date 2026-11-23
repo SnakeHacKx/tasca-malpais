@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Tokens del design system (Figma 15:5). Usar siempre estas variables, nunca valores sueltos. */
+@theme {
+  --color-primary: #b5432a;
+  --color-secondary: #4f6b3a;
+  --color-accent: #e8b44a;
+  --color-bg: #faf6f0;
+  --color-surface: #ffffff;
+  --color-text: #1f1b18;
+  --color-text-secondary: #6b625a;
+  --color-muted: #a39a91;
+  --color-border: #e7dfd4;
+  --color-success: #2f7d4f;
+  --color-error: #c0392b;
+
+  /* Estilos de texto. Display y H1 van con `font-display` (Baskervville). */
+  --text-display: 28px;
+  --text-display--line-height: 34px;
+  --text-display--font-weight: 600;
+  --text-h1: 22px;
+  --text-h1--line-height: 28px;
+  --text-h1--font-weight: 600;
+  --text-h2: 17px;
+  --text-h2--line-height: 24px;
+  --text-h2--font-weight: 600;
+  --text-price: 16px;
+  --text-price--line-height: 22px;
+  --text-price--font-weight: 600;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-body--font-weight: 400;
+  --text-small: 13px;
+  --text-small--line-height: 18px;
+  --text-small--font-weight: 500;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 400;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-baskervville);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
 }
