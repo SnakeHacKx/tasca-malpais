@@ -1,6 +1,6 @@
 # SPEC 01 — Fundamentos: tokens, fuentes, i18n, rutas y capa de datos
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** ninguna
 > **Date:** 2026-11-23
 > **Objective:** Dejar listos los cimientos de la plataforma (tokens de Figma en Tailwind, fuentes, i18n `es`/`en`, rutas `/[locale]/[restaurant]`, tipos, `MenuRepository` con seed de Tasca Malpaís y catálogo de 14 alérgenos) para que las specs 02 en adelante solo construyan pantallas.
