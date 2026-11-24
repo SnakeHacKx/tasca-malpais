@@ -174,7 +174,7 @@ Imágenes: `public/seed/tasca-malpais/cover.png` (portada "Papas y mojos en la m
 
 - [ ] `corepack pnpm lint` y `corepack pnpm build` terminan sin errores ni warnings nuevos.
 - [ ] `/` redirige a `/es` y este a `/es/tasca-malpais`, aunque el navegador tenga `Accept-Language: en`.
-- [ ] `/es/tasca-malpais` y `/en/tasca-malpais` responden 200; `/fr/tasca-malpais` y `/es/no-existe` responden 404.
+- [ ] `/es/tasca-malpais` y `/en/tasca-malpais` responden 200; `/es/no-existe` muestra la página de no encontrado con `<meta name="robots" content="noindex">`; `/fr/tasca-malpais` termina en la página de no encontrado.
 - [ ] La página de comprobación muestra "Tasca Malpaís" en Baskervville, el resto en Inter, sobre fondo `#faf6f0`, y el HTML inicial (ver código fuente) ya contiene el nombre.
 - [ ] La página muestra 4 categorías, 12 platos y los 14 nombres de alérgenos, en español en `/es/...` y en inglés en `/en/...`.
 - [ ] No hay ningún color hexadecimal ni tamaño de fuente suelto fuera de `@theme` en `app/` y `lib/`.
@@ -196,6 +196,7 @@ Imágenes: `public/seed/tasca-malpais/cover.png` (portada "Papas y mojos en la m
 - **Sí:** `recommended` y `available` como dos booleanos. Un plato puede ser recomendado y agotado a la vez y el admin los edita con dos interruptores; el enum único `status` no lo permite.
 - **Sí:** horario semanal estructurado con zona horaria, para calcular "abierto ahora" y poder editarlo en el panel (A8). **No:** texto libre `{ es, en }`.
 - **Sí:** `localePrefix: "always"` y `localeDetection: false`. Es lo más predecible para URLs de QR y para varios restaurantes. **No:** prefijo solo para `en` ni detección por navegador.
+- **Sí:** aceptar el "soft 404" (página de no encontrado con `noindex` y estado HTTP 200) para locale o slug inexistentes. Con `cacheComponents` activado, `notFound()` dentro de la página corre después de enviar el shell y no puede cambiar el estado. **No:** validar locale y slug en `proxy.ts` para devolver 404 real (obligaría al proxy a conocer los slugs y, en la fase 2, a consultar Supabase en cada petición). **No:** desactivar `cacheComponents`, que viene del scaffold. Para que el build pase, las rutas llevan `generateStaticParams` (locales y slugs del seed vía `listRestaurantSlugs()` en `lib/data/index.ts`).
 - **Sí:** seed copiado de Figma, para que la carta de la spec 02 se vea como el diseño. **No:** seed inventado.
 - **Sí:** iconos de alérgenos exportados de los maestros `15:4058`. Las instancias de P1–P4 salen como `missing` en `get_design_context`, así que la fuente son los símbolos maestros.
 - **Sí:** fuentes y pesos tal como salen en Figma: Baskervville SemiBold (600) en Display y H1. CLAUDE.md dice "Bold"; se actualiza CLAUDE.md al aprobar esta spec si el usuario confirma el 600.

@@ -1,4 +1,7 @@
 {
+  "menuCheck": {
+    "summary": "{categories} categorías · {dishes} platos"
+  },
   "allergens": {
     "gluten": "Gluten",
     "crustaceans": "Crustáceos",
