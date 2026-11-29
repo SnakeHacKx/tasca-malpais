@@ -47,7 +47,7 @@
 
 :root {
   /* Alto de la barra fija de la carta; las secciones lo usan como margen de scroll. */
-  --menu-bar-height: 120px;
+  --menu-bar-height: 68px;
 }
 
 @theme inline {

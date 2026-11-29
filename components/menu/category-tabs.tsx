@@ -13,9 +13,9 @@ const scrollBehavior = (): ScrollBehavior =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
 /**
- * Barra fija de la carta (Figma 8:5833): pestañas de categoría (maestro 15:3916) y,
- * debajo, `action`. La pestaña activa sigue al scroll y al pulsarla se desplaza hasta
- * su sección. Con pestañas, su alto es `--menu-bar-height`.
+ * Barra fija de la carta (Figma 8:5521): `action`, que no se desplaza, y las pestañas de
+ * categoría (maestro 15:3916). La pestaña activa sigue al scroll y al pulsarla se
+ * desplaza hasta su sección. Su alto es `--menu-bar-height`.
  */
 export function CategoryTabs({ items, action }: { items: CategoryTab[]; action: ReactNode }) {
   const t = useTranslations("menu");
@@ -103,39 +103,42 @@ export function CategoryTabs({ items, action }: { items: CategoryTab[]; action: 
   return (
     <div
       ref={barRef}
-      className={`sticky top-0 z-10 flex flex-col gap-2 bg-bg py-3 ${
-        items.length > 0 ? "h-(--menu-bar-height)" : ""
-      } ${stuck ? "shadow-bar" : ""}`}
+      className={`sticky top-0 z-10 flex h-(--menu-bar-height) items-center bg-bg ${
+        stuck ? "shadow-bar" : ""
+      }`}
     >
+      <div className="shrink-0 pl-4">{action}</div>
       {items.length > 0 && (
-        <nav aria-label={t("categories")}>
-          <ul
-            ref={listRef}
-            className="relative flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]"
-          >
-            {items.map(({ id, label }) => {
-              const isActive = id === active;
-              return (
-                <li key={id} className="shrink-0">
-                  <button
-                    type="button"
-                    aria-current={isActive ? "true" : undefined}
-                    onClick={() => select(id)}
-                    className={`flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-small whitespace-nowrap ${
-                      isActive
-                        ? "border-primary bg-primary text-surface"
-                        : "border-border bg-surface text-text"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <>
+          <span aria-hidden="true" className="ml-2 h-8 w-px shrink-0 bg-border" />
+          <nav aria-label={t("categories")} className="ml-2 h-full min-w-0 flex-1">
+            <ul
+              ref={listRef}
+              className="relative flex h-full items-center gap-2 overflow-x-auto pr-4 [scrollbar-width:none]"
+            >
+              {items.map(({ id, label }) => {
+                const isActive = id === active;
+                return (
+                  <li key={id} className="shrink-0">
+                    <button
+                      type="button"
+                      aria-current={isActive ? "true" : undefined}
+                      onClick={() => select(id)}
+                      className={`flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-small whitespace-nowrap ${
+                        isActive
+                          ? "border-primary bg-primary text-surface"
+                          : "border-border bg-surface text-text"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </>
       )}
-      <div className="flex px-4">{action}</div>
     </div>
   );
 }

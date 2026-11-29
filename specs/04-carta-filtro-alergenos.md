@@ -3,7 +3,7 @@
 > **Status:** Approved
 > **Depends on:** SPEC 01, SPEC 02, SPEC 03
 > **Date:** 2026-11-29
-> **Objective:** Un botón "Filtrar alérgenos" abre una hoja inferior donde quien lee marca los alérgenos que quiere evitar. Al aplicarla, la carta oculta los platos que contienen alguno, muestra un banner de filtro activo con cabecera compacta y, si no queda nada, una pantalla sin resultados.
+> **Objective:** Un botón "Alérgenos" abre una hoja inferior donde quien lee marca los alérgenos que quiere evitar. Al aplicarla, la carta oculta los platos que contienen alguno, muestra un banner de filtro activo con cabecera compacta y, si no queda nada, una pantalla sin resultados.
 
 ## Por qué existe esta spec
 
@@ -26,7 +26,10 @@ Maestros (`15:4057`): Botón `15:3932` e iconos de interfaz `15:4059` (`x`, `sli
 
 **In:**
 
-- **Barra fija.** Pasa a tener dos filas, como en Figma: las pestañas de categoría y debajo el botón "Filtrar alérgenos". Con filtro activo, el botón dice "Filtrar alérgenos · N". `--menu-bar-height` pasa a 120 px.
+- **Barra fija.** Una sola fila de 68 px (`--menu-bar-height`):
+  - A la izquierda, fijo, el botón "Alérgenos". Con filtro activo dice "Alérgenos · N". Su nombre accesible es "Filtrar alérgenos" (con "· N").
+  - Una línea separadora y, a su lado, las pestañas de categoría con su propio scroll horizontal.
+  - Sin pestañas, la fila lleva solo el botón.
 - **Hoja del filtro (P4) sobre `BottomSheet`:**
   - Título "Ocultar platos con…" y botón ×.
   - Los 14 alérgenos en dos columnas, en el orden de `ALLERGENS`. Cada uno es un botón conmutable de 64 px con icono y nombre traducido.
@@ -118,15 +121,17 @@ Convenciones:
 - Valor guardado: un JSON array de ids, por ejemplo `["gluten","milk"]`. Si `sessionStorage` no está disponible o lanza un error, el filtro vive solo en memoria.
 - `sessionStorage` se lee en un efecto tras montar. El primer render coincide con el del servidor (carta sin filtrar), como en `useMenu`.
 - `pushState({ filterSheet: true }, "", urlActual)` sin copiar el `history.state` de Next, por el mismo motivo que en `useDishParam`.
-- Al abrir la hoja, el foco va al botón ×. Al cerrarla, vuelve al botón "Filtrar alérgenos" (comportamiento nativo de `<dialog>`).
+- Al abrir la hoja, el foco va al botón ×. Al cerrarla, vuelve al botón "Alérgenos" (comportamiento nativo de `<dialog>`).
 - Cada opción es un `<button aria-pressed>`. Seleccionada: borde `primary`, fondo `primary` con opacidad baja y texto `primary`, como en Figma.
 
 Textos nuevos (namespace `menu.filter`):
 
 | clave | es | en |
 |---|---|---|
-| `button` | Filtrar alérgenos | Filter allergens |
-| `buttonCount` | Filtrar alérgenos · {count} | Filter allergens · {count} |
+| `button` | Alérgenos | Allergens |
+| `buttonCount` | Alérgenos · {count} | Allergens · {count} |
+| `buttonLabel` | Filtrar alérgenos | Filter allergens |
+| `buttonLabelCount` | Filtrar alérgenos · {count} | Filter allergens · {count} |
 | `title` | Ocultar platos con… | Hide dishes with… |
 | `close` | Cerrar | Close |
 | `clear` | Limpiar | Clear |
@@ -144,7 +149,7 @@ Todo el `en` lo revisa el usuario al aprobar, porque no viene de Figma.
 1. **Lógica y textos.** Crear `lib/allergen-filter.ts` con `isDishVisible`, `parseExcluded` y `allergenFilterKey`. Añadir `menu.filter` a los dos `messages/*.json`. Verificación: `corepack pnpm build` pasa.
 2. **Fondo opcional en la hoja.** Añadir `closeOnBackdrop` a `components/ui/bottom-sheet.tsx`. Verificación: la hoja del detalle se sigue cerrando al tocar el fondo.
 3. **Botón, hoja y filtrado en memoria:**
-   - `CategoryTabs` acepta una segunda fila (`action`) y se renderiza aunque no haya pestañas. `--menu-bar-height` pasa a 120 px.
+   - `CategoryTabs` acepta un control fijo (`action`) delante de las pestañas y se renderiza aunque no haya pestañas. `--menu-bar-height` sigue en 68 px.
    - Crear `components/menu/allergen-filter-sheet.tsx` (P4) y `use-allergen-filter.ts`, todavía sin `sessionStorage`.
    - En `MenuView`, filtrar con `isDishVisible` antes de agrupar por categoría, que ya oculta las categorías vacías.
    - Abrir y cerrar con estado local, aún sin historial.
@@ -163,7 +168,8 @@ Todo el `en` lo revisa el usuario al aprobar, porque no viene de Figma.
 ## Acceptance criteria
 
 - [ ] `corepack pnpm lint` y `corepack pnpm build` terminan sin errores ni warnings nuevos.
-- [ ] Bajo las pestañas aparece el botón "Filtrar alérgenos" (≥ 44 px de alto, icono `sliders-horizontal`) y la barra fija mide 120 px.
+- [ ] La barra fija mide 68 px y empieza por el botón "Alérgenos" (≥ 44 px de alto, icono `sliders-horizontal`), con las pestañas a su lado.
+- [ ] Al desplazar las pestañas, o al recorrer las categorías, el botón no se mueve y la pestaña activa queda a la vista. A 320 px de ancho la página no tiene scroll horizontal.
 - [ ] El botón abre una hoja con "Ocultar platos con…", los 14 alérgenos en dos columnas (Gluten, Crustáceos, Huevos, Pescado…) con su icono, y los botones "Limpiar" y "Aplicar".
 - [ ] A 375×667 los botones "Limpiar" y "Aplicar" se ven al abrir la hoja y siguen visibles al desplazar la lista. "Moluscos" se puede ver y pulsar entero por encima de ellos.
 - [ ] Pulsar una opción la marca (`aria-pressed="true"`, estilo primario); volver a pulsarla la desmarca. La carta de debajo no cambia hasta pulsar "Aplicar".
@@ -175,7 +181,7 @@ Todo el `en` lo revisa el usuario al aprobar, porque no viene de Figma.
   - Principales muestra los 4 platos, con Ropa vieja agotada.
   - Bebidas muestra solo la copa de vino.
   - Postres no tiene pestaña ni sección.
-- [ ] Con ese filtro, la portada con foto se sustituye por la cabecera compacta, aparece el banner "Filtro activo: Gluten, Lácteos · Quitar" y el botón dice "Filtrar alérgenos · 2".
+- [ ] Con ese filtro, la portada con foto se sustituye por la cabecera compacta, aparece el banner "Filtro activo: Gluten, Lácteos · Quitar" y el botón dice "Alérgenos · 2".
 - [ ] En `/en/tasca-malpais` con el mismo filtro, el banner dice "Active filter: Gluten, Milk · Remove" (con los nombres de `messages/en.json`).
 - [ ] Pulsar "Quitar" en el banner vuelve la carta completa con la portada grande, el botón sin contador y la página arriba del todo.
 - [ ] Aplicar un filtro con la página desplazada deja la página arriba del todo.
@@ -183,7 +189,7 @@ Todo el `en` lo revisa el usuario al aprobar, porque no viene de Figma.
 - [ ] Con una carta en `localStorage` donde todos los platos tienen gluten, aplicar Gluten muestra la pantalla P6: ilustración, "Ningún plato coincide con tu filtro", texto de ayuda, botón "Quitar filtro", barra sin pestañas y el pie completo. "Quitar filtro" restaura la carta.
 - [ ] Recargar con un filtro activo lo mantiene. Cambiar a EN lo mantiene. Cerrar la pestaña y abrir la carta en una nueva la muestra sin filtro.
 - [ ] Un valor corrupto en `sessionStorage` (por ejemplo, `"hola"`) no rompe la carta, que aparece sin filtro.
-- [ ] Al abrir la hoja, el foco va al ×. Al cerrarla, vuelve al botón "Filtrar alérgenos".
+- [ ] Al abrir la hoja, el foco va al ×. Al cerrarla, vuelve al botón "Alérgenos".
 - [ ] Esc, × y arrastrar el asa cierran la hoja sin aplicar.
 - [ ] Con la hoja abierta, Atrás la cierra sin salir de la carta y la URL no cambia en ningún momento.
 - [ ] Después de abrir y cerrar el filtro, abrir el detalle de un plato y pulsar Atrás cierra solo el detalle.
@@ -191,7 +197,7 @@ Todo el `en` lo revisa el usuario al aprobar, porque no viene de Figma.
 - [ ] La hoja del detalle se sigue cerrando al tocar el fondo.
 - [ ] El detalle de un plato se abre igual con filtro activo.
 - [ ] No hay colores hexadecimales ni tamaños de fuente sueltos en `app/` y `components/`. Ningún archivo de `app/` ni `components/` importa `local-repository.ts`.
-- [ ] A 390×844 se corresponde con Figma:
+- [ ] A 390×844 se corresponde con Figma, salvo la barra, que va en una sola fila:
   - La hoja abierta se corresponde con P4 `8:5812`.
   - La carta con Gluten y Lácteos se corresponde con P5 `8:6121`.
   - La pantalla sin resultados se corresponde con P6 `8:6289`, salvo que no tiene pestañas y lleva el pie completo.
@@ -200,6 +206,7 @@ Todo el `en` lo revisa el usuario al aprobar, porque no viene de Figma.
 
 - **Sí:** borrador + "Aplicar", como sugiere Figma. **No:** filtrar al instante, que deja sin sentido el botón "Aplicar".
 - **Sí:** "Limpiar" y "Aplicar" fijos al pie de la hoja. Es una decisión del usuario: en pantallas pequeñas no hay que bajar hasta el final para aplicar. **No:** fijos arriba, más lejos del pulgar y más lejos de Figma. **No:** aplicar al instante, porque la hoja tapa la carta y elimina el borrador.
+- **Sí:** barra en una sola fila, con el botón "Alérgenos" fijo delante de las pestañas. Es una decisión del usuario al verlo en pantalla. **No:** las dos filas de Figma, que dejaban el botón suelto y ocupaban 120 px. **No:** el botón dentro del scroll de pestañas, que se perdía de vista al centrar la categoría activa. **No:** solo el icono, que se entiende peor.
 - **Sí:** tocar el fondo no cierra esta hoja. Es una decisión del usuario: un toque por error no debe costar la selección. **No:** el comportamiento por defecto de la spec 03.
 - **Sí:** ×, Esc, arrastre y Atrás cierran, pero conservan el borrador mientras dure la carga. Así ningún cierre accidental pierde trabajo. **No:** descartar el borrador al cerrar.
 - **Sí:** `sessionStorage`. El filtro dura la visita y no se lo hereda otra persona que escanee el QR en el mismo móvil otro día. **No:** `localStorage`, por los filtros olvidados. **No:** la URL, por otro parámetro más que sincronizar.

@@ -25,8 +25,10 @@
       "close": "Cerrar"
     },
     "filter": {
-      "button": "Filtrar alérgenos",
-      "buttonCount": "Filtrar alérgenos · {count}",
+      "button": "Alérgenos",
+      "buttonCount": "Alérgenos · {count}",
+      "buttonLabel": "Filtrar alérgenos",
+      "buttonLabelCount": "Filtrar alérgenos · {count}",
       "title": "Ocultar platos con…",
       "close": "Cerrar",
       "clear": "Limpiar",

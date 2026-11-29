@@ -3,7 +3,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ALLERGENS, type AllergenId } from "@/lib/data";
 
-/** Botón de la barra fija que abre el filtro (Figma 15:3474; con contador, 15:3468). */
+/** Botón fijo de la barra que abre el filtro (Figma 15:3474; con contador, 15:3468). */
 export function AllergenFilterButton({ count, onClick }: { count: number; onClick: () => void }) {
   const t = useTranslations("menu.filter");
 
@@ -11,6 +11,8 @@ export function AllergenFilterButton({ count, onClick }: { count: number; onClic
     <button
       type="button"
       aria-haspopup="dialog"
+      // Más descriptivo que el texto visible, y lo contiene.
+      aria-label={count > 0 ? t("buttonLabelCount", { count }) : t("buttonLabel")}
       onClick={onClick}
       className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 text-small whitespace-nowrap text-primary"
     >
