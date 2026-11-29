@@ -36,6 +36,10 @@
   --text-caption: 12px;
   --text-caption--line-height: 16px;
   --text-caption--font-weight: 400;
+  /* Solo para las iniciales del sello de la portada (Figma 8:5118). */
+  --text-monogram: 10px;
+  --text-monogram--line-height: 12px;
+  --text-monogram--font-weight: 600;
 }
 
 @theme inline {

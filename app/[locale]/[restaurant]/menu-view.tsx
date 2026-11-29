@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { MenuSection } from "@/components/menu/menu-section";
+import { RestaurantHero } from "@/components/menu/restaurant-hero";
 import type { Locale, MenuSnapshot } from "@/lib/data";
 import { useMenu } from "@/lib/data/use-menu";
 
@@ -24,21 +25,24 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
     .filter(({ dishes }) => dishes.length > 0);
 
   return (
-    <main className="mx-auto w-full max-w-lg flex-1">
-      {sections.length > 0 ? (
-        <div className="flex flex-col gap-8 px-4 pt-4 pb-6">
-          {sections.map(({ category, dishes }) => (
-            <MenuSection
-              key={category.id}
-              category={category}
-              dishes={dishes}
-              locale={locale}
-            />
-          ))}
-        </div>
-      ) : (
-        <p className="px-4 py-8 text-center text-body text-text-secondary">{t("empty")}</p>
-      )}
-    </main>
+    <div className="mx-auto w-full max-w-lg flex-1">
+      <RestaurantHero restaurant={menu.restaurant} locale={locale} />
+      <main>
+        {sections.length > 0 ? (
+          <div className="flex flex-col gap-8 px-4 pt-4 pb-6">
+            {sections.map(({ category, dishes }) => (
+              <MenuSection
+                key={category.id}
+                category={category}
+                dishes={dishes}
+                locale={locale}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="px-4 py-8 text-center text-body text-text-secondary">{t("empty")}</p>
+        )}
+      </main>
+    </div>
   );
 }

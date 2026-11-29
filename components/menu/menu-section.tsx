@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import type { Category, Dish, Locale } from "@/lib/data";
 import { DishCard } from "./dish-card";
@@ -17,7 +18,8 @@ export function MenuSection({
     one: t("items.one"),
     other: t("items.other"),
   };
-  const headingId = `category-${category.id}-title`;
+  // Único aunque Next conserve oculta la carta del otro idioma al cambiar de ruta.
+  const headingId = useId();
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
