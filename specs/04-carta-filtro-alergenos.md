@@ -1,6 +1,6 @@
 # SPEC 04 — Carta pública: filtro de alérgenos
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02, SPEC 03
 > **Date:** 2026-11-29
 > **Objective:** Un botón "Alérgenos" abre una hoja inferior donde quien lee marca los alérgenos que quiere evitar. Al aplicarla, la carta oculta los platos que contienen alguno, muestra un banner de filtro activo con cabecera compacta y, si no queda nada, una pantalla sin resultados.
