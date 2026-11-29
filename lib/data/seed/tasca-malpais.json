@@ -47,7 +47,11 @@
       "id": "bebidas",
       "restaurantId": "tasca-malpais",
       "name": { "es": "Bebidas", "en": "Drinks" },
-      "order": 3
+      "order": 3,
+      "itemLabel": {
+        "es": { "one": "bebida", "other": "bebidas" },
+        "en": { "one": "drink", "other": "drinks" }
+      }
     }
   ],
   "dishes": [

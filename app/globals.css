@@ -36,6 +36,18 @@
   --text-caption: 12px;
   --text-caption--line-height: 16px;
   --text-caption--font-weight: 400;
+  /* Solo para las iniciales del sello de la portada (Figma 8:5118). */
+  --text-monogram: 10px;
+  --text-monogram--line-height: 12px;
+  --text-monogram--font-weight: 600;
+
+  /* Sombra de la barra fija de la carta (Figma 8:5521). */
+  --shadow-bar: 0 2px 12px rgb(0 0 0 / 0.08);
+}
+
+:root {
+  /* Alto de la barra fija de la carta; las secciones lo usan como margen de scroll. */
+  --menu-bar-height: 68px;
 }
 
 @theme inline {
