@@ -45,7 +45,7 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
   if (openDishId !== null && openDishId !== lastDishId) setLastDishId(openDishId);
   const detailDish = menu.dishes.find(({ id }) => id === (openDishId ?? lastDishId));
 
-  const filter = useAllergenFilter();
+  const filter = useAllergenFilter(menu.restaurant.slug);
   const [filterOpen, setFilterOpen] = useState(false);
   const closeFilter = () => setFilterOpen(false);
   const excluded = new Set(filter.excluded);
