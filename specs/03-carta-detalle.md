@@ -120,7 +120,7 @@ Los textos `noAllergens` y todo el `en` no vienen de Figma: los revisa el usuari
 - [ ] "Papas arrugadas con mojo rojo y verde" muestra "Sin alérgenos declarados" en lugar de la lista.
 - [ ] "Queso asado con mojo y miel de palma" muestra la etiqueta "Recomendado" en la hoja; "Ropa vieja" muestra "Agotado" y la hoja no aparece atenuada.
 - [ ] El fondo se oscurece, la carta de debajo no se desplaza con la hoja abierta y la hoja no supera el 85 % del alto de la ventana (el contenido sobrante hace scroll dentro).
-- [ ] Al abrir, el foco está en el botón ×; Tab no sale de la hoja; al cerrar, el foco vuelve a la tarjeta pulsada.
+- [ ] Al abrir, el foco está en el botón ×; Tab no llega a la carta de debajo (puede salir hacia el navegador, como en cualquier `<dialog>` modal nativo); al cerrar, el foco vuelve a la tarjeta pulsada.
 - [ ] La hoja se cierra con ×, con Esc y con un toque en el fondo oscuro.
 - [ ] Arrastrar el asa o la foto más de un cuarto del alto de la hoja la cierra; arrastrarla un poco y soltar la devuelve a su sitio; arrastrar sobre la descripción hace scroll y no mueve la hoja.
 - [ ] Al abrir "Bienmesabe" la URL pasa a `/es/tasca-malpais?plato=bienmesabe`; al cerrar vuelve a `/es/tasca-malpais`.

@@ -38,7 +38,7 @@ function isOnBackdrop({ target, currentTarget, clientX, clientY }: MouseEvent) {
 
 /**
  * Hoja inferior sobre `<dialog>` modal (Figma 8:5780, asa 8:5781, fondo 8:5779).
- * El foco atrapado, el fondo inerte y la devolución del foco son los nativos.
+ * El fondo inerte y la devolución del foco son los nativos.
  */
 export function BottomSheet({ open, onClose, labelledBy, children }: BottomSheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
