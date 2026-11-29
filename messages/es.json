@@ -2,6 +2,30 @@
   "menuCheck": {
     "summary": "{categories} categorías · {dishes} platos"
   },
+  "menu": {
+    "hours": {
+      "open": "Abierto hoy · {open} a {close}",
+      "opensLater": "Cerrado ahora · abre a las {time}",
+      "closedToday": "Cerrado hoy"
+    },
+    "items": {
+      "one": "plato",
+      "other": "platos"
+    },
+    "count": "{count} {label}",
+    "recommended": "Recomendado",
+    "soldOut": "Agotado",
+    "allergenMore": "{count, plural, one {y # alérgeno más} other {y # alérgenos más}}",
+    "footer": {
+      "allergyNotice": "Si tienes alguna alergia, consulta al personal",
+      "whatsapp": "Escríbenos por WhatsApp",
+      "review": "Déjanos tu reseña en Google"
+    },
+    "empty": "La carta aún no tiene platos",
+    "language": {
+      "label": "Idioma"
+    }
+  },
   "allergens": {
     "gluten": "Gluten",
     "crustaceans": "Crustáceos",

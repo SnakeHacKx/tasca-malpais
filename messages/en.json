@@ -2,6 +2,30 @@
   "menuCheck": {
     "summary": "{categories} categories · {dishes} dishes"
   },
+  "menu": {
+    "hours": {
+      "open": "Open today · {open} to {close}",
+      "opensLater": "Closed now · opens at {time}",
+      "closedToday": "Closed today"
+    },
+    "items": {
+      "one": "dish",
+      "other": "dishes"
+    },
+    "count": "{count} {label}",
+    "recommended": "Recommended",
+    "soldOut": "Sold out",
+    "allergenMore": "{count, plural, one {and # more allergen} other {and # more allergens}}",
+    "footer": {
+      "allergyNotice": "If you have any allergy, please ask our staff",
+      "whatsapp": "Message us on WhatsApp",
+      "review": "Leave us a review on Google"
+    },
+    "empty": "The menu has no dishes yet",
+    "language": {
+      "label": "Language"
+    }
+  },
   "allergens": {
     "gluten": "Gluten",
     "crustaceans": "Crustaceans",
