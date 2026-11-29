@@ -1,7 +1,4 @@
 {
-  "menuCheck": {
-    "summary": "{categories} categories · {dishes} dishes"
-  },
   "menu": {
     "hours": {
       "open": "Open today · {open} to {close}",
