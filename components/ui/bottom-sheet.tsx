@@ -13,10 +13,15 @@ import {
 
 type BottomSheetProps = {
   open: boolean;
-  /** Se llama con ×, Esc, toque en el fondo o arrastre; el padre decide cómo cerrar. */
+  /**
+   * Se llama con ×, Esc, arrastre o, si `closeOnBackdrop`, toque en el fondo; el padre
+   * decide cómo cerrar.
+   */
   onClose: () => void;
   /** id del título, para aria-labelledby. */
   labelledBy: string;
+  /** `false` = tocar el fondo no cierra. Por defecto, `true`. */
+  closeOnBackdrop?: boolean;
   /**
    * Debe seguir montado al cerrar, mientras dura la animación de salida.
    * El elemento con `data-autofocus` recibe el foco al abrir.
@@ -112,7 +117,13 @@ function isOnBackdrop({ target, currentTarget, clientX, clientY }: MouseEvent) {
  * Hoja inferior sobre `<dialog>` modal (Figma 8:5780, asa 8:5781, fondo 8:5779).
  * El fondo inerte y la devolución del foco son los nativos.
  */
-export function BottomSheet({ open, onClose, labelledBy, children }: BottomSheetProps) {
+export function BottomSheet({
+  open,
+  onClose,
+  labelledBy,
+  closeOnBackdrop = true,
+  children,
+}: BottomSheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   // Un gesto que empieza dentro del panel y acaba en el fondo no cierra la hoja.
@@ -197,7 +208,7 @@ export function BottomSheet({ open, onClose, labelledBy, children }: BottomSheet
         pressedBackdropRef.current = isOnBackdrop(event);
       }}
       onClick={(event) => {
-        if (pressedBackdropRef.current && isOnBackdrop(event)) onClose();
+        if (closeOnBackdrop && pressedBackdropRef.current && isOnBackdrop(event)) onClose();
       }}
       className="fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[85dvh] w-full max-w-lg translate-y-full flex-col overflow-hidden rounded-t-3xl bg-surface text-text shadow-bar transition-[translate,overlay,display] transition-discrete duration-300 ease-out backdrop:bg-text/0 backdrop:transition-[background-color,overlay,display] backdrop:transition-discrete backdrop:duration-300 open:flex open:translate-y-0 open:backdrop:bg-text/40 motion-reduce:transition-none motion-reduce:backdrop:transition-none starting:open:translate-y-full starting:open:backdrop:bg-text/0"
     >

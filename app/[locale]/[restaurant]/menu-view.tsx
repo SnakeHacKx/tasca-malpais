@@ -2,13 +2,23 @@
 
 import { useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { ActiveFilterBanner } from "@/components/menu/active-filter-banner";
+import {
+  AllergenFilterButton,
+  AllergenFilterSheet,
+} from "@/components/menu/allergen-filter-sheet";
 import { CategoryTabs } from "@/components/menu/category-tabs";
+import { CompactHeader } from "@/components/menu/compact-header";
 import { DishDetail } from "@/components/menu/dish-detail";
 import { MenuSection } from "@/components/menu/menu-section";
+import { NoResults } from "@/components/menu/no-results";
 import { RestaurantFooter } from "@/components/menu/restaurant-footer";
 import { RestaurantHero } from "@/components/menu/restaurant-hero";
+import { useAllergenFilter } from "@/components/menu/use-allergen-filter";
 import { useDishParam } from "@/components/menu/use-dish-param";
+import { useFilterSheet } from "@/components/menu/use-filter-sheet";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { isDishVisible } from "@/lib/allergen-filter";
 import type { Locale, MenuSnapshot } from "@/lib/data";
 import { useMenu } from "@/lib/data/use-menu";
 
@@ -21,6 +31,7 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
   // Prefijo único: Next conserva oculta la carta del otro idioma al cambiar de ruta.
   const idPrefix = useId();
   const detailTitleId = `${idPrefix}dish-title`;
+  const filterTitleId = `${idPrefix}filter-title`;
 
   const {
     dishId: openDishId,
@@ -35,24 +46,40 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
   if (openDishId !== null && openDishId !== lastDishId) setLastDishId(openDishId);
   const detailDish = menu.dishes.find(({ id }) => id === (openDishId ?? lastDishId));
 
-  // Las categorías sin platos no se muestran.
+  const filter = useAllergenFilter(menu.restaurant.slug);
+  const filterSheet = useFilterSheet();
+  // Sin argumentos: los botones pasarían su evento como `afterClose`.
+  const closeFilter = () => filterSheet.close();
+  const excluded = new Set(filter.excluded);
+  const filtering = excluded.size > 0;
+
+  // Las categorías sin platos visibles no se muestran.
   const sections = [...menu.categories]
     .sort((a, b) => a.order - b.order)
     .map((category) => ({
       id: `${idPrefix}${category.id}`,
       category,
       dishes: menu.dishes
-        .filter((dish) => dish.categoryId === category.id)
+        .filter((dish) => dish.categoryId === category.id && isDishVisible(dish, excluded))
         .sort((a, b) => a.order - b.order),
     }))
     .filter(({ dishes }) => dishes.length > 0);
 
   return (
     <div className="mx-auto w-full max-w-lg flex-1">
-      <RestaurantHero restaurant={menu.restaurant} locale={locale} />
-      {sections.length > 0 && (
+      {filtering ? (
+        <CompactHeader restaurant={menu.restaurant} locale={locale} />
+      ) : (
+        <RestaurantHero restaurant={menu.restaurant} locale={locale} />
+      )}
+      {filtering && <ActiveFilterBanner excluded={filter.excluded} onRemove={filter.remove} />}
+      {/* Con filtro, la barra sigue aunque no quede ningún plato: lleva su botón. */}
+      {(sections.length > 0 || filtering) && (
         <CategoryTabs
           items={sections.map(({ id, category }) => ({ id, label: category.name[locale] }))}
+          action={
+            <AllergenFilterButton count={excluded.size} onClick={filterSheet.open} />
+          }
         />
       )}
       <main>
@@ -69,6 +96,8 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
               />
             ))}
           </div>
+        ) : filtering && menu.dishes.length > 0 ? (
+          <NoResults onRemove={filter.remove} />
         ) : (
           <p className="px-4 py-8 text-center text-body text-text-secondary">{t("empty")}</p>
         )}
@@ -88,6 +117,23 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
             onClose={closeDetail}
           />
         )}
+      </BottomSheet>
+      <BottomSheet
+        open={filterSheet.isOpen}
+        onClose={closeFilter}
+        labelledBy={filterTitleId}
+        closeOnBackdrop={false}
+      >
+        <AllergenFilterSheet
+          selected={filter.draft}
+          titleId={filterTitleId}
+          onToggle={filter.toggleDraft}
+          onClear={filter.clearDraft}
+          // El filtro se aplica ya cerrada la hoja: antes, volver atrás desharía el
+          // salto al principio de la carta.
+          onApply={() => filterSheet.close(filter.apply)}
+          onClose={closeFilter}
+        />
       </BottomSheet>
     </div>
   );
