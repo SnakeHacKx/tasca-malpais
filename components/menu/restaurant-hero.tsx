@@ -18,7 +18,7 @@ export function RestaurantHero({
         src={restaurant.coverImage}
         alt=""
         fill
-        priority
+        preload
         sizes="(min-width: 512px) 512px, 100vw"
         className="object-cover"
       />
