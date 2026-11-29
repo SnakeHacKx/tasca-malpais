@@ -19,6 +19,11 @@
       "whatsapp": "Message us on WhatsApp",
       "review": "Leave us a review on Google"
     },
+    "detail": {
+      "allergens": "Allergens",
+      "noAllergens": "No declared allergens",
+      "close": "Close"
+    },
     "empty": "The menu has no dishes yet",
     "language": {
       "label": "Language"

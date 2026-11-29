@@ -1,21 +1,25 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
-import { ALLERGENS, type AllergenId, type Dish, type Locale } from "@/lib/data";
+import { ALLERGEN_ICONS, type AllergenId, type Dish, type Locale } from "@/lib/data";
 import { formatPrice } from "@/lib/format";
 
 /** Iconos de alérgeno visibles en la tarjeta; el resto se resume en "+N". */
 const MAX_ALLERGEN_ICONS = 3;
 
-const ALLERGEN_ICONS = new Map(ALLERGENS.map(({ id, icon }) => [id, icon]));
-
-/** Tarjeta de plato (Figma 15:3876): normal, recomendado y agotado. No es clicable (spec 03). */
-export function DishCard({ dish, locale }: { dish: Dish; locale: Locale }) {
-  const t = useTranslations("menu");
-
+/** Tarjeta de plato (Figma 15:3876): normal, recomendado y agotado. Toda ella abre el detalle. */
+export function DishCard({
+  dish,
+  locale,
+  onSelect,
+}: {
+  dish: Dish;
+  locale: Locale;
+  onSelect: () => void;
+}) {
   return (
     <article
-      className={`flex items-start gap-3 rounded-xl bg-surface p-3 ${dish.available ? "" : "opacity-50"}`}
+      className={`relative flex items-start gap-3 rounded-xl bg-surface p-3 ${dish.available ? "" : "opacity-50"}`}
     >
       {/* Decorativa: el nombre del plato va justo al lado. */}
       <Image
@@ -26,12 +30,7 @@ export function DishCard({ dish, locale }: { dish: Dish; locale: Locale }) {
         className="size-24 shrink-0 rounded-lg object-cover"
       />
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-        {/* En Figma los estados son excluyentes: un plato agotado no se anuncia como recomendado. */}
-        {!dish.available ? (
-          <Badge tone="neutral">{t("soldOut")}</Badge>
-        ) : (
-          dish.recommended && <Badge tone="secondary">{t("recommended")}</Badge>
-        )}
+        <DishBadge dish={dish} />
         <h3 className="text-h2 text-text">{dish.name[locale]}</h3>
         <p className="text-body text-text-secondary">{dish.description[locale]}</p>
         <div className="flex min-h-6 w-full items-center justify-between gap-2">
@@ -41,8 +40,26 @@ export function DishCard({ dish, locale }: { dish: Dish; locale: Locale }) {
           <AllergenIcons ids={dish.allergens} />
         </div>
       </div>
+      {/* Cubre la tarjeta: así el nombre accesible es solo el del plato y el h3 sigue siendo h3. */}
+      <button
+        type="button"
+        aria-label={dish.name[locale]}
+        aria-haspopup="dialog"
+        onClick={onSelect}
+        className="absolute inset-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
+      />
     </article>
   );
+}
+
+/** Etiqueta de estado del plato, común a la tarjeta y al detalle. */
+export function DishBadge({ dish }: { dish: Dish }) {
+  const t = useTranslations("menu");
+
+  // En Figma los estados son excluyentes: un plato agotado no se anuncia como recomendado.
+  if (!dish.available) return <Badge tone="neutral">{t("soldOut")}</Badge>;
+  if (dish.recommended) return <Badge tone="secondary">{t("recommended")}</Badge>;
+  return null;
 }
 
 function AllergenIcons({ ids }: { ids: AllergenId[] }) {

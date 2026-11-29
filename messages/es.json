@@ -19,6 +19,11 @@
       "whatsapp": "Escríbenos por WhatsApp",
       "review": "Déjanos tu reseña en Google"
     },
+    "detail": {
+      "allergens": "Alérgenos",
+      "noAllergens": "Sin alérgenos declarados",
+      "close": "Cerrar"
+    },
     "empty": "La carta aún no tiene platos",
     "language": {
       "label": "Idioma"

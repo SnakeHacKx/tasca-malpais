@@ -1,22 +1,39 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CategoryTabs } from "@/components/menu/category-tabs";
+import { DishDetail } from "@/components/menu/dish-detail";
 import { MenuSection } from "@/components/menu/menu-section";
 import { RestaurantFooter } from "@/components/menu/restaurant-footer";
 import { RestaurantHero } from "@/components/menu/restaurant-hero";
+import { useDishParam } from "@/components/menu/use-dish-param";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import type { Locale, MenuSnapshot } from "@/lib/data";
 import { useMenu } from "@/lib/data/use-menu";
 
 /** Carta pública: pinta el menú del repositorio, empezando por el snapshot del servidor. */
 export function MenuView({ initial }: { initial: MenuSnapshot }) {
-  const menu = useMenu(initial);
+  const { menu, ready } = useMenu(initial);
   // El layout solo deja pasar los idiomas de `routing.locales`.
   const locale = useLocale() as Locale;
   const t = useTranslations("menu");
   // Prefijo único: Next conserva oculta la carta del otro idioma al cambiar de ruta.
   const idPrefix = useId();
+  const detailTitleId = `${idPrefix}dish-title`;
+
+  const {
+    dishId: openDishId,
+    open: openDish,
+    close: closeDetail,
+  } = useDishParam(
+    menu.dishes.map(({ id }) => id),
+    ready,
+  );
+  // El último plato abierto sigue pintado mientras la hoja sale.
+  const [lastDishId, setLastDishId] = useState<string | null>(null);
+  if (openDishId !== null && openDishId !== lastDishId) setLastDishId(openDishId);
+  const detailDish = menu.dishes.find(({ id }) => id === (openDishId ?? lastDishId));
 
   // Las categorías sin platos no se muestran.
   const sections = [...menu.categories]
@@ -48,6 +65,7 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
                 category={category}
                 dishes={dishes}
                 locale={locale}
+                onSelectDish={openDish}
               />
             ))}
           </div>
@@ -56,6 +74,21 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
         )}
       </main>
       <RestaurantFooter restaurant={menu.restaurant} locale={locale} />
+      <BottomSheet
+        open={openDishId !== null && detailDish !== undefined}
+        onClose={closeDetail}
+        labelledBy={detailTitleId}
+      >
+        {detailDish && (
+          <DishDetail
+            key={detailDish.id}
+            dish={detailDish}
+            locale={locale}
+            titleId={detailTitleId}
+            onClose={closeDetail}
+          />
+        )}
+      </BottomSheet>
     </div>
   );
 }

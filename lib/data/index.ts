@@ -4,7 +4,7 @@ import { SEEDS } from "./seed";
 
 export type { MenuRepository } from "./menu-repository";
 export * from "./types";
-export { ALLERGENS } from "./allergens";
+export { ALLERGENS, ALLERGEN_ICONS } from "./allergens";
 export type { Allergen } from "./allergens";
 
 /** Slugs de los restaurantes conocidos; los usa `generateStaticParams` de las rutas. */
