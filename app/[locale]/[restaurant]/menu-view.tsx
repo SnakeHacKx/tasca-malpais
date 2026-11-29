@@ -4,6 +4,7 @@ import { useId } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CategoryTabs } from "@/components/menu/category-tabs";
 import { MenuSection } from "@/components/menu/menu-section";
+import { RestaurantFooter } from "@/components/menu/restaurant-footer";
 import { RestaurantHero } from "@/components/menu/restaurant-hero";
 import type { Locale, MenuSnapshot } from "@/lib/data";
 import { useMenu } from "@/lib/data/use-menu";
@@ -54,6 +55,7 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
           <p className="px-4 py-8 text-center text-body text-text-secondary">{t("empty")}</p>
         )}
       </main>
+      <RestaurantFooter restaurant={menu.restaurant} locale={locale} />
     </div>
   );
 }
