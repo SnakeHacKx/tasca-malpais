@@ -72,14 +72,29 @@ function releaseSheet(dialog: HTMLDialogElement) {
   dialog.style.translate = "";
 }
 
-/** Impide que la página se desplace bajo la hoja. Devuelve la función que lo deshace. */
-function lockPageScroll() {
+/**
+ * Impide que la página se desplace bajo la hoja; `scroller` conserva su scroll propio.
+ * Devuelve la función que lo deshace.
+ */
+function lockPageScroll(scroller: Element) {
   const root = document.documentElement;
   const { overflow } = root.style;
   const { scrollY } = window;
   root.style.overflow = "hidden";
 
+  // iOS Safari desplaza a veces la página con el dedo pese a `overflow: hidden`: se
+  // cancelan los gestos que no tienen nada que desplazar dentro de la hoja.
+  const blockTouchScroll = (event: TouchEvent) => {
+    // Pellizcar para ampliar, y moverse por la página ampliada, siguen permitidos.
+    if (event.touches.length > 1 || (window.visualViewport?.scale ?? 1) > 1) return;
+    const scrollsInside =
+      scroller.contains(event.target as Node) && scroller.scrollHeight > scroller.clientHeight;
+    if (!scrollsInside) event.preventDefault();
+  };
+  document.addEventListener("touchmove", blockTouchScroll, { passive: false });
+
   return () => {
+    document.removeEventListener("touchmove", blockTouchScroll);
     root.style.overflow = overflow;
     // iOS Safari puede saltar al principio de la página al bloquear el scroll.
     if (window.scrollY !== scrollY) window.scrollTo({ top: scrollY, behavior: "instant" });
@@ -106,14 +121,15 @@ export function BottomSheet({ open, onClose, labelledBy, children }: BottomSheet
 
   useEffect(() => {
     const dialog = ref.current;
-    if (!open || !dialog) return;
+    const content = contentRef.current;
+    if (!open || !dialog || !content) return;
 
-    const unlock = lockPageScroll();
+    const unlock = lockPageScroll(content);
     dialog.showModal();
     // Con scroll interno, Chrome enfocaría el contenedor en lugar de su primer botón.
     dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     // El navegador conserva el scroll de la apertura anterior.
-    contentRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    content.scrollTo({ top: 0, behavior: "instant" });
 
     return () => {
       dragRef.current = null;

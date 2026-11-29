@@ -7,13 +7,14 @@ import { DishDetail } from "@/components/menu/dish-detail";
 import { MenuSection } from "@/components/menu/menu-section";
 import { RestaurantFooter } from "@/components/menu/restaurant-footer";
 import { RestaurantHero } from "@/components/menu/restaurant-hero";
+import { useDishParam } from "@/components/menu/use-dish-param";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import type { Locale, MenuSnapshot } from "@/lib/data";
 import { useMenu } from "@/lib/data/use-menu";
 
 /** Carta pública: pinta el menú del repositorio, empezando por el snapshot del servidor. */
 export function MenuView({ initial }: { initial: MenuSnapshot }) {
-  const menu = useMenu(initial);
+  const { menu, ready } = useMenu(initial);
   // El layout solo deja pasar los idiomas de `routing.locales`.
   const locale = useLocale() as Locale;
   const t = useTranslations("menu");
@@ -21,12 +22,18 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
   const idPrefix = useId();
   const detailTitleId = `${idPrefix}dish-title`;
 
-  const [openDishId, setOpenDishId] = useState<string | null>(null);
+  const {
+    dishId: openDishId,
+    open: openDish,
+    close: closeDetail,
+  } = useDishParam(
+    menu.dishes.map(({ id }) => id),
+    ready,
+  );
   // El último plato abierto sigue pintado mientras la hoja sale.
   const [lastDishId, setLastDishId] = useState<string | null>(null);
   if (openDishId !== null && openDishId !== lastDishId) setLastDishId(openDishId);
   const detailDish = menu.dishes.find(({ id }) => id === (openDishId ?? lastDishId));
-  const closeDetail = () => setOpenDishId(null);
 
   // Las categorías sin platos no se muestran.
   const sections = [...menu.categories]
@@ -58,7 +65,7 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
                 category={category}
                 dishes={dishes}
                 locale={locale}
-                onSelectDish={setOpenDishId}
+                onSelectDish={openDish}
               />
             ))}
           </div>

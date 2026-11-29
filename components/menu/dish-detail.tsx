@@ -75,7 +75,14 @@ function AllergenList({ ids }: { ids: AllergenId[] }) {
           {ids.map((id) => (
             // Fila de alérgeno (Figma 15:2917).
             <li key={id} className="flex min-h-11 items-center gap-3">
-              <Image src={ALLERGEN_ICONS.get(id)!} alt="" width={24} height={24} />
+              {/* Sin carga diferida: en un iPhone se quedaban en blanco dentro de la hoja. */}
+              <Image
+                src={ALLERGEN_ICONS.get(id)!}
+                alt=""
+                width={24}
+                height={24}
+                loading="eager"
+              />
               <span className="text-body text-text-secondary">{tAllergens(id)}</span>
             </li>
           ))}
