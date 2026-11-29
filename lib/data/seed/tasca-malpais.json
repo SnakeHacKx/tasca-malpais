@@ -1,0 +1,283 @@
+{
+  "restaurant": {
+    "id": "tasca-malpais",
+    "slug": "tasca-malpais",
+    "name": "Tasca Malpaís",
+    "type": { "es": "Tasca", "en": "Tavern" },
+    "monogram": "TM",
+    "coverImage": "/seed/tasca-malpais/cover.png",
+    "address": "Calle Ficticia 12, Puerto de la Cruz",
+    "timezone": "Atlantic/Canary",
+    "openingHours": {
+      "mon": [{ "open": "12:30", "close": "23:00" }],
+      "tue": [{ "open": "12:30", "close": "23:00" }],
+      "wed": [{ "open": "12:30", "close": "23:00" }],
+      "thu": [{ "open": "12:30", "close": "23:00" }],
+      "fri": [{ "open": "12:30", "close": "23:00" }],
+      "sat": [{ "open": "12:30", "close": "23:00" }],
+      "sun": [{ "open": "12:30", "close": "23:00" }]
+    },
+    "taxNote": {
+      "es": "Precios con IGIC incluido",
+      "en": "Prices include IGIC (Canary Islands tax)"
+    },
+    "whatsapp": "https://wa.me/34000000000",
+    "reviewUrl": "https://g.page/r/tasca-malpais-demo/review"
+  },
+  "categories": [
+    {
+      "id": "entrantes",
+      "restaurantId": "tasca-malpais",
+      "name": { "es": "Entrantes", "en": "Starters" },
+      "order": 0
+    },
+    {
+      "id": "principales",
+      "restaurantId": "tasca-malpais",
+      "name": { "es": "Principales", "en": "Mains" },
+      "order": 1
+    },
+    {
+      "id": "postres",
+      "restaurantId": "tasca-malpais",
+      "name": { "es": "Postres", "en": "Desserts" },
+      "order": 2
+    },
+    {
+      "id": "bebidas",
+      "restaurantId": "tasca-malpais",
+      "name": { "es": "Bebidas", "en": "Drinks" },
+      "order": 3
+    }
+  ],
+  "dishes": [
+    {
+      "id": "papas-arrugadas",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "entrantes",
+      "name": {
+        "es": "Papas arrugadas con mojo rojo y verde",
+        "en": "Wrinkled potatoes with red and green mojo"
+      },
+      "description": {
+        "es": "Papas con su piel y sal marina. Con nuestros dos mojos.",
+        "en": "Potatoes boiled in their skins with sea salt. Served with our two mojo sauces."
+      },
+      "priceCents": 650,
+      "image": "/seed/tasca-malpais/papas-arrugadas.png",
+      "allergens": [],
+      "recommended": false,
+      "available": true,
+      "order": 0
+    },
+    {
+      "id": "queso-asado",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "entrantes",
+      "name": {
+        "es": "Queso asado con mojo y miel de palma",
+        "en": "Grilled cheese with mojo and palm honey"
+      },
+      "description": {
+        "es": "Queso a la plancha, mojo y un hilo de miel de palma.",
+        "en": "Griddled cheese, mojo and a drizzle of palm honey."
+      },
+      "priceCents": 900,
+      "image": "/seed/tasca-malpais/queso-asado.png",
+      "allergens": ["milk"],
+      "recommended": true,
+      "available": true,
+      "order": 1
+    },
+    {
+      "id": "lapas-a-la-plancha",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "entrantes",
+      "name": {
+        "es": "Lapas a la plancha con mojo verde",
+        "en": "Griddled limpets with green mojo"
+      },
+      "description": {
+        "es": "Lapas en su concha, al fuego con ajo y mojo verde.",
+        "en": "Limpets in their shell, flame-cooked with garlic and green mojo."
+      },
+      "priceCents": 1300,
+      "image": "/seed/tasca-malpais/lapas-a-la-plancha.png",
+      "allergens": ["molluscs"],
+      "recommended": false,
+      "available": true,
+      "order": 2
+    },
+    {
+      "id": "gofio-escaldado",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "entrantes",
+      "name": {
+        "es": "Gofio escaldado",
+        "en": "Gofio escaldado"
+      },
+      "description": {
+        "es": "Gofio con caldo de pescado y gajos de cebolla roja.",
+        "en": "Gofio stirred into fish broth, with red onion wedges."
+      },
+      "priceCents": 600,
+      "image": "/seed/tasca-malpais/gofio-escaldado.png",
+      "allergens": ["gluten", "fish"],
+      "recommended": false,
+      "available": true,
+      "order": 3
+    },
+    {
+      "id": "vieja-sancochada",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "principales",
+      "name": {
+        "es": "Vieja sancochada con papas",
+        "en": "Boiled parrotfish with potatoes"
+      },
+      "description": {
+        "es": "Pescado canario sancochado, papas y mojo verde.",
+        "en": "Boiled Canarian fish, potatoes and green mojo."
+      },
+      "priceCents": 1750,
+      "image": "/seed/tasca-malpais/vieja-sancochada.png",
+      "allergens": ["fish"],
+      "recommended": true,
+      "available": true,
+      "order": 0
+    },
+    {
+      "id": "carne-de-cabra-compuesta",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "principales",
+      "name": {
+        "es": "Carne de cabra compuesta",
+        "en": "Stewed goat"
+      },
+      "description": {
+        "es": "Guiso de cabra a fuego lento con vino, hierbas y papas.",
+        "en": "Slow-cooked goat stew with wine, herbs and potatoes."
+      },
+      "priceCents": 1350,
+      "image": "/seed/tasca-malpais/carne-de-cabra-compuesta.png",
+      "allergens": ["sulphites"],
+      "recommended": false,
+      "available": true,
+      "order": 1
+    },
+    {
+      "id": "ropa-vieja",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "principales",
+      "name": {
+        "es": "Ropa vieja",
+        "en": "Ropa vieja"
+      },
+      "description": {
+        "es": "Garbanzos, carne deshilachada y papas en su salsa.",
+        "en": "Chickpeas, shredded beef and potatoes in their sauce."
+      },
+      "priceCents": 1200,
+      "image": "/seed/tasca-malpais/ropa-vieja.png",
+      "allergens": [],
+      "recommended": false,
+      "available": false,
+      "order": 2
+    },
+    {
+      "id": "cherne-a-la-plancha",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "principales",
+      "name": {
+        "es": "Cherne a la plancha",
+        "en": "Griddled wreckfish"
+      },
+      "description": {
+        "es": "Lomo de cherne a la plancha con papas y mojo verde.",
+        "en": "Griddled wreckfish loin with potatoes and green mojo."
+      },
+      "priceCents": 1900,
+      "image": "/seed/tasca-malpais/cherne-a-la-plancha.png",
+      "allergens": ["fish"],
+      "recommended": false,
+      "available": true,
+      "order": 3
+    },
+    {
+      "id": "bienmesabe",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "postres",
+      "name": {
+        "es": "Bienmesabe",
+        "en": "Bienmesabe"
+      },
+      "description": {
+        "es": "Crema de almendra, miel y huevo, con helado de vainilla.",
+        "en": "Almond, honey and egg cream, served with vanilla ice cream."
+      },
+      "priceCents": 550,
+      "image": "/seed/tasca-malpais/bienmesabe.png",
+      "allergens": ["tree-nuts", "eggs", "milk"],
+      "recommended": false,
+      "available": true,
+      "order": 0
+    },
+    {
+      "id": "quesillo",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "postres",
+      "name": {
+        "es": "Quesillo",
+        "en": "Quesillo"
+      },
+      "description": {
+        "es": "Flan canario de leche y huevo con caramelo dorado.",
+        "en": "Canarian milk and egg flan with golden caramel."
+      },
+      "priceCents": 500,
+      "image": "/seed/tasca-malpais/quesillo.png",
+      "allergens": ["eggs", "milk"],
+      "recommended": false,
+      "available": true,
+      "order": 1
+    },
+    {
+      "id": "barraquito",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "bebidas",
+      "name": {
+        "es": "Barraquito",
+        "en": "Barraquito"
+      },
+      "description": {
+        "es": "Café, leche condensada, licor, canela y un toque de limón.",
+        "en": "Coffee, condensed milk, liqueur, cinnamon and a touch of lemon."
+      },
+      "priceCents": 280,
+      "image": "/seed/tasca-malpais/barraquito.png",
+      "allergens": ["milk"],
+      "recommended": false,
+      "available": true,
+      "order": 0
+    },
+    {
+      "id": "copa-vino-tacoronte-acentejo",
+      "restaurantId": "tasca-malpais",
+      "categoryId": "bebidas",
+      "name": {
+        "es": "Copa de vino D.O. Tacoronte-Acentejo",
+        "en": "Glass of D.O. Tacoronte-Acentejo wine"
+      },
+      "description": {
+        "es": "Una copa de tinto de Tenerife para acompañar la mesa.",
+        "en": "A glass of Tenerife red wine to go with your meal."
+      },
+      "priceCents": 350,
+      "image": "/seed/tasca-malpais/copa-vino-tacoronte-acentejo.png",
+      "allergens": ["sulphites"],
+      "recommended": false,
+      "available": true,
+      "order": 1
+    }
+  ]
+}

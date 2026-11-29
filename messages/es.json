@@ -1,0 +1,21 @@
+{
+  "menuCheck": {
+    "summary": "{categories} categorías · {dishes} platos"
+  },
+  "allergens": {
+    "gluten": "Gluten",
+    "crustaceans": "Crustáceos",
+    "eggs": "Huevos",
+    "fish": "Pescado",
+    "peanuts": "Cacahuetes",
+    "soy": "Soja",
+    "milk": "Lácteos",
+    "tree-nuts": "Frutos de cáscara",
+    "celery": "Apio",
+    "mustard": "Mostaza",
+    "sesame": "Sésamo",
+    "sulphites": "Sulfitos",
+    "lupin": "Altramuces",
+    "molluscs": "Moluscos"
+  }
+}
