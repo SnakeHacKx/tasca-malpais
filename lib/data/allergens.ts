@@ -28,3 +28,7 @@ export const ALLERGENS: readonly Allergen[] = [
   allergen("lupin"),
   allergen("molluscs"),
 ];
+
+export const ALLERGEN_ICONS: ReadonlyMap<AllergenId, string> = new Map(
+  ALLERGENS.map(({ id, icon }) => [id, icon]),
+);

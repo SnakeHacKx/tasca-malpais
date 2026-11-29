@@ -8,12 +8,14 @@ export function MenuSection({
   category,
   dishes,
   locale,
+  onSelectDish,
 }: {
   /** Id en el DOM; las pestañas desplazan hasta él. */
   id: string;
   category: Category;
   dishes: Dish[];
   locale: Locale;
+  onSelectDish: (dishId: string) => void;
 }) {
   const t = useTranslations("menu");
   const label = category.itemLabel?.[locale] ?? {
@@ -42,7 +44,7 @@ export function MenuSection({
       <ul className="flex flex-col gap-3">
         {dishes.map((dish) => (
           <li key={dish.id}>
-            <DishCard dish={dish} locale={locale} />
+            <DishCard dish={dish} locale={locale} onSelect={() => onSelectDish(dish.id)} />
           </li>
         ))}
       </ul>
