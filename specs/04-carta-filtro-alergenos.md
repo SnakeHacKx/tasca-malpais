@@ -31,6 +31,7 @@ Maestros (`15:4057`): Botón `15:3932` e iconos de interfaz `15:4059` (`x`, `sli
   - Título "Ocultar platos con…" y botón ×.
   - Los 14 alérgenos en dos columnas, en el orden de `ALLERGENS`. Cada uno es un botón conmutable de 64 px con icono y nombre traducido.
   - Botones "Limpiar" y "Aplicar".
+  - Los dos botones quedan fijos al pie, siempre visibles, con una línea `border` encima. El resto del contenido se desplaza.
 - **Borrador:**
   - Marcar o desmarcar cambia solo un borrador.
   - "Aplicar" lo convierte en el filtro activo y cierra la hoja.
@@ -164,6 +165,7 @@ Todo el `en` lo revisa el usuario al aprobar, porque no viene de Figma.
 - [ ] `corepack pnpm lint` y `corepack pnpm build` terminan sin errores ni warnings nuevos.
 - [ ] Bajo las pestañas aparece el botón "Filtrar alérgenos" (≥ 44 px de alto, icono `sliders-horizontal`) y la barra fija mide 120 px.
 - [ ] El botón abre una hoja con "Ocultar platos con…", los 14 alérgenos en dos columnas (Gluten, Crustáceos, Huevos, Pescado…) con su icono, y los botones "Limpiar" y "Aplicar".
+- [ ] A 375×667 los botones "Limpiar" y "Aplicar" se ven al abrir la hoja y siguen visibles al desplazar la lista. "Moluscos" se puede ver y pulsar entero por encima de ellos.
 - [ ] Pulsar una opción la marca (`aria-pressed="true"`, estilo primario); volver a pulsarla la desmarca. La carta de debajo no cambia hasta pulsar "Aplicar".
 - [ ] Tocar el fondo oscuro con la hoja abierta no la cierra y no cambia lo marcado.
 - [ ] Marcar Gluten y Lácteos y cerrar con × no filtra la carta; al reabrir la hoja siguen marcados Gluten y Lácteos.
@@ -197,6 +199,7 @@ Todo el `en` lo revisa el usuario al aprobar, porque no viene de Figma.
 ## Decisions
 
 - **Sí:** borrador + "Aplicar", como sugiere Figma. **No:** filtrar al instante, que deja sin sentido el botón "Aplicar".
+- **Sí:** "Limpiar" y "Aplicar" fijos al pie de la hoja. Es una decisión del usuario: en pantallas pequeñas no hay que bajar hasta el final para aplicar. **No:** fijos arriba, más lejos del pulgar y más lejos de Figma. **No:** aplicar al instante, porque la hoja tapa la carta y elimina el borrador.
 - **Sí:** tocar el fondo no cierra esta hoja. Es una decisión del usuario: un toque por error no debe costar la selección. **No:** el comportamiento por defecto de la spec 03.
 - **Sí:** ×, Esc, arrastre y Atrás cierran, pero conservan el borrador mientras dure la carga. Así ningún cierre accidental pierde trabajo. **No:** descartar el borrador al cerrar.
 - **Sí:** `sessionStorage`. El filtro dura la visita y no se lo hereda otra persona que escanee el QR en el mismo móvil otro día. **No:** `localStorage`, por los filtros olvidados. **No:** la URL, por otro parámetro más que sincronizar.

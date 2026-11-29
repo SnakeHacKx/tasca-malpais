@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
 /** `id` es el de la sección en el DOM. */
@@ -13,13 +13,13 @@ const scrollBehavior = (): ScrollBehavior =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
 /**
- * Barra fija de pestañas de categoría (Figma 8:5521, maestro 15:3916).
- * La pestaña activa sigue al scroll y al pulsarla se desplaza hasta su sección.
- * Su alto es `--menu-bar-height`.
+ * Barra fija de la carta (Figma 8:5833): pestañas de categoría (maestro 15:3916) y,
+ * debajo, `action`. La pestaña activa sigue al scroll y al pulsarla se desplaza hasta
+ * su sección. Con pestañas, su alto es `--menu-bar-height`.
  */
-export function CategoryTabs({ items }: { items: CategoryTab[] }) {
+export function CategoryTabs({ items, action }: { items: CategoryTab[]; action: ReactNode }) {
   const t = useTranslations("menu");
-  const barRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   // Tras pulsar una pestaña, el scroll-spy no la cambia: las últimas secciones pueden
   // no llegar hasta arriba y quedaría activa otra.
@@ -33,7 +33,6 @@ export function CategoryTabs({ items }: { items: CategoryTab[] }) {
     const sections = items
       .map(({ id }) => document.getElementById(id))
       .filter((section) => section !== null);
-    if (sections.length === 0) return;
 
     const visible = new Set<string>();
 
@@ -50,7 +49,9 @@ export function CategoryTabs({ items }: { items: CategoryTab[] }) {
 
     // Zona observada: desde donde queda una sección al pulsar su pestaña (su
     // `scroll-margin-top`) hasta el 40 % de la ventana. Activa la primera que la toca.
-    const offset = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0;
+    const offset = sections[0]
+      ? parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0
+      : 0;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -94,35 +95,41 @@ export function CategoryTabs({ items }: { items: CategoryTab[] }) {
   };
 
   return (
-    <nav
+    <div
       ref={barRef}
-      aria-label={t("categories")}
-      className={`sticky top-0 z-10 h-(--menu-bar-height) bg-bg ${stuck ? "shadow-bar" : ""}`}
+      className={`sticky top-0 z-10 flex flex-col gap-2 bg-bg py-3 ${
+        items.length > 0 ? "h-(--menu-bar-height)" : ""
+      } ${stuck ? "shadow-bar" : ""}`}
     >
-      <ul
-        ref={listRef}
-        className="relative flex h-full items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none]"
-      >
-        {items.map(({ id, label }) => {
-          const isActive = id === active;
-          return (
-            <li key={id} className="shrink-0">
-              <button
-                type="button"
-                aria-current={isActive ? "true" : undefined}
-                onClick={() => select(id)}
-                className={`flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-small whitespace-nowrap ${
-                  isActive
-                    ? "border-primary bg-primary text-surface"
-                    : "border-border bg-surface text-text"
-                }`}
-              >
-                {label}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+      {items.length > 0 && (
+        <nav aria-label={t("categories")}>
+          <ul
+            ref={listRef}
+            className="relative flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]"
+          >
+            {items.map(({ id, label }) => {
+              const isActive = id === active;
+              return (
+                <li key={id} className="shrink-0">
+                  <button
+                    type="button"
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={() => select(id)}
+                    className={`flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-small whitespace-nowrap ${
+                      isActive
+                        ? "border-primary bg-primary text-surface"
+                        : "border-border bg-surface text-text"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
+      <div className="flex px-4">{action}</div>
+    </div>
   );
 }
