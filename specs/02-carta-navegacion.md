@@ -1,6 +1,6 @@
 # SPEC 02 — Carta pública: portada, categorías y platos
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 01
 > **Date:** 2026-11-23
 > **Objective:** Construir la carta pública móvil de `/[locale]/[restaurant]` (portada con horario y selector de idioma, pestañas de categoría fijas con scroll-spy, secciones de platos y pie de contacto) leyendo todo a través de `MenuRepository`.
