@@ -10,6 +10,7 @@
       "other": "platos"
     },
     "count": "{count} {label}",
+    "categories": "Categorías",
     "recommended": "Recomendado",
     "soldOut": "Agotado",
     "allergenMore": "{count, plural, one {y # alérgeno más} other {y # alérgenos más}}",

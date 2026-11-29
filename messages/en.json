@@ -10,6 +10,7 @@
       "other": "dishes"
     },
     "count": "{count} {label}",
+    "categories": "Categories",
     "recommended": "Recommended",
     "soldOut": "Sold out",
     "allergenMore": "{count, plural, one {and # more allergen} other {and # more allergens}}",

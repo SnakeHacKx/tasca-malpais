@@ -1,6 +1,8 @@
 "use client";
 
+import { useId } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { CategoryTabs } from "@/components/menu/category-tabs";
 import { MenuSection } from "@/components/menu/menu-section";
 import { RestaurantHero } from "@/components/menu/restaurant-hero";
 import type { Locale, MenuSnapshot } from "@/lib/data";
@@ -12,11 +14,14 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
   // El layout solo deja pasar los idiomas de `routing.locales`.
   const locale = useLocale() as Locale;
   const t = useTranslations("menu");
+  // Prefijo único: Next conserva oculta la carta del otro idioma al cambiar de ruta.
+  const idPrefix = useId();
 
   // Las categorías sin platos no se muestran.
   const sections = [...menu.categories]
     .sort((a, b) => a.order - b.order)
     .map((category) => ({
+      id: `${idPrefix}${category.id}`,
       category,
       dishes: menu.dishes
         .filter((dish) => dish.categoryId === category.id)
@@ -27,12 +32,18 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
   return (
     <div className="mx-auto w-full max-w-lg flex-1">
       <RestaurantHero restaurant={menu.restaurant} locale={locale} />
+      {sections.length > 0 && (
+        <CategoryTabs
+          items={sections.map(({ id, category }) => ({ id, label: category.name[locale] }))}
+        />
+      )}
       <main>
         {sections.length > 0 ? (
           <div className="flex flex-col gap-8 px-4 pt-4 pb-6">
-            {sections.map(({ category, dishes }) => (
+            {sections.map(({ id, category, dishes }) => (
               <MenuSection
                 key={category.id}
+                id={id}
                 category={category}
                 dishes={dishes}
                 locale={locale}

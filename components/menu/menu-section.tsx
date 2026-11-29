@@ -1,14 +1,16 @@
-import { useId } from "react";
 import { useTranslations } from "next-intl";
 import type { Category, Dish, Locale } from "@/lib/data";
 import { DishCard } from "./dish-card";
 
 /** Sección de una categoría (Figma 8:5365): título, contador y tarjetas de plato. */
 export function MenuSection({
+  id,
   category,
   dishes,
   locale,
 }: {
+  /** Id en el DOM; las pestañas desplazan hasta él. */
+  id: string;
   category: Category;
   dishes: Dish[];
   locale: Locale;
@@ -18,11 +20,14 @@ export function MenuSection({
     one: t("items.one"),
     other: t("items.other"),
   };
-  // Único aunque Next conserve oculta la carta del otro idioma al cambiar de ruta.
-  const headingId = useId();
+  const headingId = `${id}-title`;
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      className="flex scroll-mt-[calc(var(--menu-bar-height)+1rem)] flex-col gap-3"
+    >
       <div className="flex items-center justify-between gap-3">
         <h2 id={headingId} className="font-display text-h1 text-text">
           {category.name[locale]}
