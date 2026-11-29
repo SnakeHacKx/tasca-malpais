@@ -4,7 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getMenuRepository, listRestaurantSlugs } from "@/lib/data";
 import { routing } from "@/i18n/routing";
-import { MenuCheck } from "./menu-check";
+import { MenuView } from "./menu-view";
 
 type Props = PageProps<"/[locale]/[restaurant]">;
 
@@ -32,5 +32,5 @@ async function RestaurantContent({ params }: { params: Props["params"] }) {
   const menu = await getMenuRepository().getMenu(restaurant);
   if (!menu) notFound();
 
-  return <MenuCheck initial={menu} />;
+  return <MenuView initial={menu} />;
 }

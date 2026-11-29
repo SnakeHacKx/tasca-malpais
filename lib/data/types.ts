@@ -1,5 +1,6 @@
 export type Locale = "es" | "en";
 export type LocalizedText = { es: string; en: string };
+export type PluralText = { one: string; other: string };
 
 export type AllergenId =
   | "gluten"
@@ -50,6 +51,8 @@ export interface Category {
   name: LocalizedText;
   /** 0-based; define el orden de las pestañas. */
   order: number;
+  /** Sustantivo del contador. Si falta, la UI usa `menu.items` ("plato/platos"). */
+  itemLabel?: { es: PluralText; en: PluralText };
 }
 
 export interface Dish {
