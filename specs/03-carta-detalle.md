@@ -27,7 +27,7 @@ Figma cubierto: P3 `8:5536` (hoja `8:5780`: asa `8:5781`, foto `8:5784` con el b
   - Atrás cierra la hoja.
   - Cerrar con ×, Esc, el fondo o el arrastre hace `history.back()` si la entrada la creó la hoja, o `replaceState` si no.
   - Un enlace con `?plato=<id>` abre la hoja tras montar.
-  - Un id inexistente se elimina de la URL sin mostrar nada.
+  - Un id inexistente se elimina de la URL sin mostrar nada. Solo se da por inexistente cuando la carta guardada ya ha cargado.
 - Textos `menu.detail.*` en `messages/{es,en}.json`.
 - Roadmap de `CLAUDE.md` actualizado (03 detalle, 04 filtro, 05–07 admin, 08 pedidos).
 
@@ -61,11 +61,15 @@ type BottomSheetProps = {
 
 // components/menu/use-dish-param.ts
 /** Sincroniza el plato abierto con `?plato=<id>` usando window.history (sin useSearchParams). */
-function useDishParam(dishIds: readonly string[]): {
+function useDishParam(dishIds: readonly string[], ready: boolean): {
   dishId: string | null;
   open: (id: string) => void;
   close: () => void;
 };
+
+// lib/data/use-menu.ts
+/** `ready` pasa a `true` cuando ya se ha consultado el repositorio (con éxito o sin él). */
+function useMenu(initial: MenuSnapshot): { menu: MenuSnapshot; ready: boolean };
 ```
 
 Convenciones:
@@ -107,7 +111,7 @@ Los textos `noAllergens` y todo el `en` no vienen de Figma: los revisa el usuari
 5. **URL.** Crear `components/menu/use-dish-param.ts` y usarlo en `MenuView` en lugar del estado local:
    - Abrir hace `pushState` y marca la entrada.
    - Escuchar `popstate`.
-   - Al montar, leer `?plato=` y, si el id no existe en `menu.dishes`, quitarlo con `replaceState`.
+   - Al montar, leer `?plato=` y, si el id no existe en `menu.dishes` una vez que `useMenu` está `ready`, quitarlo con `replaceState`.
 
    Verificación: los criterios de URL y del botón Atrás.
 
@@ -120,13 +124,14 @@ Los textos `noAllergens` y todo el `en` no vienen de Figma: los revisa el usuari
 - [ ] "Papas arrugadas con mojo rojo y verde" muestra "Sin alérgenos declarados" en lugar de la lista.
 - [ ] "Queso asado con mojo y miel de palma" muestra la etiqueta "Recomendado" en la hoja; "Ropa vieja" muestra "Agotado" y la hoja no aparece atenuada.
 - [ ] El fondo se oscurece, la carta de debajo no se desplaza con la hoja abierta y la hoja no supera el 85 % del alto de la ventana (el contenido sobrante hace scroll dentro).
-- [ ] Al abrir, el foco está en el botón ×; Tab no sale de la hoja; al cerrar, el foco vuelve a la tarjeta pulsada.
+- [ ] Al abrir, el foco está en el botón ×; Tab no llega a la carta de debajo (puede salir hacia el navegador, como en cualquier `<dialog>` modal nativo); al cerrar, el foco vuelve a la tarjeta pulsada.
 - [ ] La hoja se cierra con ×, con Esc y con un toque en el fondo oscuro.
 - [ ] Arrastrar el asa o la foto más de un cuarto del alto de la hoja la cierra; arrastrarla un poco y soltar la devuelve a su sitio; arrastrar sobre la descripción hace scroll y no mueve la hoja.
 - [ ] Al abrir "Bienmesabe" la URL pasa a `/es/tasca-malpais?plato=bienmesabe`; al cerrar vuelve a `/es/tasca-malpais`.
 - [ ] Con la hoja abierta, el botón Atrás del navegador la cierra y deja la carta en el mismo punto de scroll.
 - [ ] Cargar `/es/tasca-malpais?plato=bienmesabe` abre la hoja tras cargar, y al cerrarla la URL queda en `/es/tasca-malpais` sin salir de la web.
 - [ ] Cargar `/es/tasca-malpais?plato=no-existe` no abre nada y la URL queda en `/es/tasca-malpais`.
+- [ ] Cargar `?plato=<id>` con un plato que solo existe en la carta de `localStorage` abre su hoja.
 - [ ] Con `prefers-reduced-motion: reduce` la hoja aparece y desaparece sin animación.
 - [ ] No hay colores hexadecimales ni tamaños de fuente sueltos en `app/` y `components/`; ningún archivo de `app/` ni `components/` importa `local-repository.ts`.
 - [ ] A 390×844 la hoja abierta sobre "Bienmesabe" se corresponde con P3 `8:5536`, salvo que la hoja se ajusta a su contenido y la barra no tiene botón de filtro.
@@ -140,6 +145,7 @@ Los textos `noAllergens` y todo el `en` no vienen de Figma: los revisa el usuari
 - **Sí:** `?plato=<id>` con `pushState`. El botón Atrás del móvil cierra la hoja en lugar de salir de la carta, y el enlace se puede compartir. Sigue sin ser una ruta, como pide `CLAUDE.md`. **No:** estado solo en React, porque el gesto Atrás sacaría de la carta.
 - **Sí:** `window.history` y `popstate` directamente. **No:** `useSearchParams`, que con `cacheComponents` obliga a meter la vista en Suspense y saca la carta del prerender.
 - **Sí:** los enlaces con `?plato=` abren la hoja tras montar y se cierran con `replaceState`. **No:** ignorarlos.
+- **Sí:** `useMenu` expone `ready` y un id desconocido no se borra hasta entonces, porque la carta llega en dos tiempos (seed y después `localStorage`). **No:** comprobarlo contra la carta inicial, que descartaría los platos creados en ese navegador.
 - **Sí:** los platos agotados también abren el detalle, con la etiqueta "Agotado": quien lee puede querer ver qué lleva. **No:** tarjetas agotadas sin clicar.
 - **Sí:** el texto "Sin alérgenos declarados" cuando el plato no tiene alérgenos. **No:** ocultar la sección, porque en una carta la ausencia de información de alérgenos se debe decir explícitamente.
 - **Sí:** la hoja se ajusta a su contenido hasta el 85 % de la ventana. **No:** el alto fijo de 717 px de Figma, que deja un hueco vacío con platos de texto corto.
@@ -151,6 +157,7 @@ Los textos `noAllergens` y todo el `en` no vienen de Figma: los revisa el usuari
 |---|---|
 | `pushState` manual puede chocar con el router de Next (App Router sincroniza `history.pushState` nativo desde 14.1) | Usar solo `?plato=` sobre la misma ruta y comprobar que cambiar de idioma con la hoja cerrada sigue funcionando. Si el router interfiere, el estado se guarda en `history.state` además del parámetro. |
 | El bloqueo de scroll con `overflow: hidden` en iOS Safari puede saltar al principio de la página | Guardar y restaurar `scrollY` al cerrar; el criterio de Atrás lo comprueba. |
+| iOS Safari desplaza a veces la página pese a `overflow: hidden` (visto en un iPhone) | Cancelar `touchmove` cuando el gesto no tiene nada que desplazar dentro de la hoja; el zoom con dos dedos sigue permitido. |
 | `@starting-style` y la transición de salida de `<dialog>` no existen en navegadores antiguos | Sin soporte, la hoja aparece y desaparece sin animación; la función no se pierde. |
 | El arrastre con pointer events entra en conflicto con el scroll en Android | `touch-action: none` solo en el asa y la foto; el resto conserva el scroll nativo. |
 | El texto "Sin alérgenos declarados" y el copy en inglés no son de Figma | Se marcan para revisión al aprobar la spec. |
