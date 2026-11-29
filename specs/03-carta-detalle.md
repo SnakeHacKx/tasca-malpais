@@ -12,7 +12,7 @@ La spec 02 dejó las tarjetas sin clicar y movió P3 aquí. En vez de juntar el 
 Figma cubierto: P3 `8:5536` (hoja `8:5780`: asa `8:5781`, foto `8:5784` con el botón de cierre `8:5786`, nombre y precio `8:5790`, descripción `8:5799`, alérgenos `8:5800` con filas del maestro `15:2917`; fondo atenuado `8:5779`). Maestros (`15:4057`): Tarjeta de plato `15:3876` e iconos de interfaz `15:4059` (`x`).
 
 ## Scope
-
+/usa
 **In:**
 
 - Tarjeta de plato clicable, también las agotadas, como botón accesible con el nombre del plato.
