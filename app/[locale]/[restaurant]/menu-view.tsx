@@ -2,13 +2,16 @@
 
 import { useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { ActiveFilterBanner } from "@/components/menu/active-filter-banner";
 import {
   AllergenFilterButton,
   AllergenFilterSheet,
 } from "@/components/menu/allergen-filter-sheet";
 import { CategoryTabs } from "@/components/menu/category-tabs";
+import { CompactHeader } from "@/components/menu/compact-header";
 import { DishDetail } from "@/components/menu/dish-detail";
 import { MenuSection } from "@/components/menu/menu-section";
+import { NoResults } from "@/components/menu/no-results";
 import { RestaurantFooter } from "@/components/menu/restaurant-footer";
 import { RestaurantHero } from "@/components/menu/restaurant-hero";
 import { useAllergenFilter } from "@/components/menu/use-allergen-filter";
@@ -46,6 +49,7 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const closeFilter = () => setFilterOpen(false);
   const excluded = new Set(filter.excluded);
+  const filtering = excluded.size > 0;
 
   // Las categorías sin platos visibles no se muestran.
   const sections = [...menu.categories]
@@ -61,9 +65,14 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
 
   return (
     <div className="mx-auto w-full max-w-lg flex-1">
-      <RestaurantHero restaurant={menu.restaurant} locale={locale} />
+      {filtering ? (
+        <CompactHeader restaurant={menu.restaurant} locale={locale} />
+      ) : (
+        <RestaurantHero restaurant={menu.restaurant} locale={locale} />
+      )}
+      {filtering && <ActiveFilterBanner excluded={filter.excluded} onRemove={filter.remove} />}
       {/* Con filtro, la barra sigue aunque no quede ningún plato: lleva su botón. */}
-      {(sections.length > 0 || excluded.size > 0) && (
+      {(sections.length > 0 || filtering) && (
         <CategoryTabs
           items={sections.map(({ id, category }) => ({ id, label: category.name[locale] }))}
           action={
@@ -85,6 +94,8 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
               />
             ))}
           </div>
+        ) : filtering && menu.dishes.length > 0 ? (
+          <NoResults onRemove={filter.remove} />
         ) : (
           <p className="px-4 py-8 text-center text-body text-text-secondary">{t("empty")}</p>
         )}

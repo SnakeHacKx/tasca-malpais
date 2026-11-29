@@ -39,11 +39,17 @@ export function CategoryTabs({ items, action }: { items: CategoryTab[]; action: 
     const update = () => {
       setStuck((barRef.current?.getBoundingClientRect().top ?? 1) <= 0);
       if (pinnedRef.current) return;
-      // Al final de la página manda la última sección, aunque no llegue bajo la barra.
+      // Arriba del todo manda la primera sección y, al final de la página, la última,
+      // aunque no lleguen a la zona observada.
+      const atStart = window.scrollY === 0;
       const atEnd =
         window.scrollY > 0 &&
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      const next = atEnd ? sections.at(-1) : sections.find(({ id }) => visible.has(id));
+      const next = atStart
+        ? sections[0]
+        : atEnd
+          ? sections.at(-1)
+          : sections.find(({ id }) => visible.has(id));
       if (next) setSelected(next.id);
     };
 
