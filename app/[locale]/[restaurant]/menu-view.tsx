@@ -16,6 +16,7 @@ import { RestaurantFooter } from "@/components/menu/restaurant-footer";
 import { RestaurantHero } from "@/components/menu/restaurant-hero";
 import { useAllergenFilter } from "@/components/menu/use-allergen-filter";
 import { useDishParam } from "@/components/menu/use-dish-param";
+import { useFilterSheet } from "@/components/menu/use-filter-sheet";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { isDishVisible } from "@/lib/allergen-filter";
 import type { Locale, MenuSnapshot } from "@/lib/data";
@@ -46,8 +47,9 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
   const detailDish = menu.dishes.find(({ id }) => id === (openDishId ?? lastDishId));
 
   const filter = useAllergenFilter(menu.restaurant.slug);
-  const [filterOpen, setFilterOpen] = useState(false);
-  const closeFilter = () => setFilterOpen(false);
+  const filterSheet = useFilterSheet();
+  // Sin argumentos: los botones pasarían su evento como `afterClose`.
+  const closeFilter = () => filterSheet.close();
   const excluded = new Set(filter.excluded);
   const filtering = excluded.size > 0;
 
@@ -76,7 +78,7 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
         <CategoryTabs
           items={sections.map(({ id, category }) => ({ id, label: category.name[locale] }))}
           action={
-            <AllergenFilterButton count={excluded.size} onClick={() => setFilterOpen(true)} />
+            <AllergenFilterButton count={excluded.size} onClick={filterSheet.open} />
           }
         />
       )}
@@ -117,7 +119,7 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
         )}
       </BottomSheet>
       <BottomSheet
-        open={filterOpen}
+        open={filterSheet.isOpen}
         onClose={closeFilter}
         labelledBy={filterTitleId}
         closeOnBackdrop={false}
@@ -127,10 +129,9 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
           titleId={filterTitleId}
           onToggle={filter.toggleDraft}
           onClear={filter.clearDraft}
-          onApply={() => {
-            filter.apply();
-            closeFilter();
-          }}
+          // El filtro se aplica ya cerrada la hoja: antes, volver atrás desharía el
+          // salto al principio de la carta.
+          onApply={() => filterSheet.close(filter.apply)}
           onClose={closeFilter}
         />
       </BottomSheet>

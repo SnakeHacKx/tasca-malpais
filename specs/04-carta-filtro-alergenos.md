@@ -106,7 +106,12 @@ function useAllergenFilter(slug: string): {
 
 // components/menu/use-filter-sheet.ts
 /** Abre y cierra la hoja del filtro con una entrada de historial propia (sin parámetro). */
-function useFilterSheet(): { isOpen: boolean; open: () => void; close: () => void };
+function useFilterSheet(): {
+  isOpen: boolean;
+  open: () => void;
+  /** `afterClose` se ejecuta con la hoja ya cerrada y el scroll restaurado; ahí se aplica el filtro. */
+  close: (afterClose?: () => void) => void;
+};
 
 // components/ui/bottom-sheet.tsx (cambio)
 type BottomSheetProps = {
