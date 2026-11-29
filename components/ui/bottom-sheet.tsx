@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  type HTMLAttributes,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 
 type BottomSheetProps = {
   open: boolean;
@@ -14,6 +23,54 @@ type BottomSheetProps = {
    */
   children: ReactNode;
 };
+
+/** Arrastrar hacia abajo cierra si pasa de esta fracción del alto de la hoja… */
+const CLOSE_DISTANCE_RATIO = 0.25;
+/** …o si al soltar baja más rápido que esto, en px/ms. */
+const CLOSE_VELOCITY = 0.5;
+/** Tramo final del gesto con el que se mide la velocidad. */
+const VELOCITY_WINDOW_MS = 100;
+
+type Drag = {
+  pointerId: number;
+  startY: number;
+  /** Posiciones recientes del puntero, de la más antigua a la más nueva. */
+  samples: { y: number; time: number }[];
+};
+
+type DragHandleProps = Pick<
+  HTMLAttributes<HTMLElement>,
+  "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel" | "onDragStart" | "style"
+>;
+
+const DragHandleContext = createContext<DragHandleProps | null>(null);
+
+/** Props que convierten un elemento del contenido en zona de arrastre, como el asa. */
+export function useSheetDragHandle() {
+  const props = useContext(DragHandleContext);
+  if (!props) throw new Error("useSheetDragHandle solo funciona dentro de BottomSheet");
+  return props;
+}
+
+function addSample(drag: Drag, { clientY, timeStamp }: PointerEvent) {
+  drag.samples = [
+    ...drag.samples.filter(({ time }) => timeStamp - time <= VELOCITY_WINDOW_MS),
+    { y: clientY, time: timeStamp },
+  ];
+}
+
+/** Velocidad vertical del tramo final, en px/ms; positiva hacia abajo. */
+function dragVelocity({ samples }: Drag) {
+  const first = samples[0];
+  const last = samples[samples.length - 1];
+  return last.time > first.time ? (last.y - first.y) / (last.time - first.time) : 0;
+}
+
+/** Quita la posición del arrastre: la hoja vuelve, con transición, a la que marcan sus clases. */
+function releaseSheet(dialog: HTMLDialogElement) {
+  dialog.style.transition = "";
+  dialog.style.translate = "";
+}
 
 /** Impide que la página se desplace bajo la hoja. Devuelve la función que lo deshace. */
 function lockPageScroll() {
@@ -45,6 +102,7 @@ export function BottomSheet({ open, onClose, labelledBy, children }: BottomSheet
   const contentRef = useRef<HTMLDivElement>(null);
   // Un gesto que empieza dentro del panel y acaba en el fondo no cierra la hoja.
   const pressedBackdropRef = useRef(false);
+  const dragRef = useRef<Drag | null>(null);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -58,10 +116,54 @@ export function BottomSheet({ open, onClose, labelledBy, children }: BottomSheet
     contentRef.current?.scrollTo({ top: 0, behavior: "instant" });
 
     return () => {
+      dragRef.current = null;
+      // Si se cierra arrastrando, la salida parte de donde se soltó.
+      releaseSheet(dialog);
       dialog.close();
       unlock();
     };
   }, [open]);
+
+  const dragHandle: DragHandleProps = {
+    onPointerDown: (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      // Los controles que haya sobre la zona, como ×, siguen siendo pulsables.
+      if ((event.target as Element).closest("button, a")) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      dragRef.current = { pointerId: event.pointerId, startY: event.clientY, samples: [] };
+      addSample(dragRef.current, event);
+    },
+    onPointerMove: (event) => {
+      const drag = dragRef.current;
+      const dialog = ref.current;
+      if (!dialog || drag?.pointerId !== event.pointerId) return;
+      addSample(drag, event);
+      // La hoja sigue al dedo, sin subir por encima de su posición.
+      dialog.style.transition = "none";
+      dialog.style.translate = `0 ${Math.max(0, event.clientY - drag.startY)}px`;
+    },
+    onPointerUp: (event) => {
+      const drag = dragRef.current;
+      const dialog = ref.current;
+      if (!dialog || drag?.pointerId !== event.pointerId) return;
+      addSample(drag, event);
+      dragRef.current = null;
+      const distance = event.clientY - drag.startY;
+      const closes =
+        distance > dialog.offsetHeight * CLOSE_DISTANCE_RATIO ||
+        (distance > 0 && dragVelocity(drag) > CLOSE_VELOCITY);
+      if (closes) onClose();
+      else releaseSheet(dialog);
+    },
+    onPointerCancel: (event) => {
+      if (!ref.current || dragRef.current?.pointerId !== event.pointerId) return;
+      dragRef.current = null;
+      releaseSheet(ref.current);
+    },
+    // El arrastre nativo de imágenes cancelaría el gesto con ratón.
+    onDragStart: (event) => event.preventDefault(),
+    style: { touchAction: "none", userSelect: "none" },
+  };
 
   return (
     <dialog
@@ -83,11 +185,15 @@ export function BottomSheet({ open, onClose, labelledBy, children }: BottomSheet
       }}
       className="fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[85dvh] w-full max-w-lg translate-y-full flex-col overflow-hidden rounded-t-3xl bg-surface text-text shadow-bar transition-[translate,overlay,display] transition-discrete duration-300 ease-out backdrop:bg-text/0 backdrop:transition-[background-color,overlay,display] backdrop:transition-discrete backdrop:duration-300 open:flex open:translate-y-0 open:backdrop:bg-text/40 motion-reduce:transition-none motion-reduce:backdrop:transition-none starting:open:translate-y-full starting:open:backdrop:bg-text/0"
     >
-      <div aria-hidden="true" className="flex h-6 shrink-0 items-center justify-center">
+      <div
+        {...dragHandle}
+        aria-hidden="true"
+        className="flex h-6 shrink-0 items-center justify-center"
+      >
         <span className="h-1 w-8 rounded-full bg-border" />
       </div>
       <div ref={contentRef} className="min-h-0 overflow-y-auto overscroll-contain">
-        {children}
+        <DragHandleContext value={dragHandle}>{children}</DragHandleContext>
       </div>
     </dialog>
   );

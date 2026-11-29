@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useSheetDragHandle } from "@/components/ui/bottom-sheet";
 import { ALLERGEN_ICONS, type AllergenId, type Dish, type Locale } from "@/lib/data";
 import { formatPrice } from "@/lib/format";
 import { DishBadge } from "./dish-card";
@@ -19,10 +20,12 @@ export function DishDetail({
   onClose: () => void;
 }) {
   const t = useTranslations("menu.detail");
+  const dragHandle = useSheetDragHandle();
 
   return (
     <div className="flex flex-col gap-6 px-4 pb-6">
-      <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl">
+      {/* Arrastrar la foto hacia abajo cierra la hoja. */}
+      <div {...dragHandle} className="relative aspect-4/3 w-full overflow-hidden rounded-xl">
         {/* Decorativa: el nombre del plato va justo debajo. */}
         <Image
           src={dish.image}
