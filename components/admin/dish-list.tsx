@@ -1,18 +1,25 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCategoryCount } from "@/components/menu/menu-section";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import type { Category, Dish, Locale, MenuSnapshot } from "@/lib/data";
+import {
+  getMenuRepository,
+  type Category,
+  type Dish,
+  type Locale,
+  type MenuSnapshot,
+} from "@/lib/data";
 import { useMenu } from "@/lib/data/use-menu";
 import { DishRow } from "./dish-row";
 
 /** Lista de platos del panel (Figma A2 11:6008). */
 export function DishList({ initial }: { initial: MenuSnapshot }) {
-  const { menu, ready } = useMenu(initial);
+  const { menu, ready, reload } = useMenu(initial);
+  const { pending, change } = useAvailability(reload);
   // El layout solo deja pasar los idiomas de `routing.locales`.
   const locale = useLocale() as Locale;
   const t = useTranslations("admin");
@@ -24,7 +31,8 @@ export function DishList({ initial }: { initial: MenuSnapshot }) {
       category,
       dishes: menu.dishes
         .filter((dish) => dish.categoryId === category.id)
-        .sort((a, b) => a.order - b.order),
+        .sort((a, b) => a.order - b.order)
+        .map((dish) => ({ ...dish, available: pending.get(dish.id) ?? dish.available })),
     }));
 
   return (
@@ -48,7 +56,13 @@ export function DishList({ initial }: { initial: MenuSnapshot }) {
         // El margen inferior deja el último plato por encima del botón fijo.
         <div className="flex flex-col gap-6 px-4 pt-2 pb-20">
           {sections.map(({ category, dishes }) => (
-            <DishSection key={category.id} category={category} dishes={dishes} locale={locale} />
+            <DishSection
+              key={category.id}
+              category={category}
+              dishes={dishes}
+              locale={locale}
+              onAvailabilityChange={change}
+            />
           ))}
         </div>
       )}
@@ -61,14 +75,50 @@ export function DishList({ initial }: { initial: MenuSnapshot }) {
   );
 }
 
+/** Cambios de disponibilidad: se ven al instante y se deshacen si no se pueden guardar. */
+function useAvailability(reload: () => Promise<void>) {
+  /** Valores todavía sin confirmar, por id de plato; mandan sobre los de la carta leída. */
+  const [pending, setPending] = useState<ReadonlyMap<string, boolean>>(new Map());
+  /** Número del último cambio pedido de cada plato. */
+  const latestRef = useRef(new Map<string, number>());
+
+  async function change(dish: Dish, available: boolean) {
+    const request = (latestRef.current.get(dish.id) ?? 0) + 1;
+    latestRef.current.set(dish.id, request);
+    setPending((current) => new Map(current).set(dish.id, available));
+    // Vuelve a mandar la carta leída, salvo que haya un cambio posterior del mismo plato.
+    const settle = () => {
+      if (latestRef.current.get(dish.id) !== request) return;
+      setPending((current) => {
+        const next = new Map(current);
+        next.delete(dish.id);
+        return next;
+      });
+    };
+
+    try {
+      await getMenuRepository().saveDish({ ...dish, available });
+    } catch {
+      settle();
+      return;
+    }
+    // Ya está guardado: si no se puede releer, se mantiene el valor nuevo.
+    await reload().then(settle, () => {});
+  }
+
+  return { pending, change };
+}
+
 function DishSection({
   category,
   dishes,
   locale,
+  onAvailabilityChange,
 }: {
   category: Category;
   dishes: Dish[];
   locale: Locale;
+  onAvailabilityChange: (dish: Dish, available: boolean) => void;
 }) {
   const count = useCategoryCount(category, locale, dishes.length);
   // Prefijo único: Next conserva oculta la lista del otro idioma al cambiar de ruta.
@@ -85,7 +135,11 @@ function DishSection({
       <ul className="flex flex-col gap-2.5">
         {dishes.map((dish) => (
           <li key={dish.id}>
-            <DishRow dish={dish} locale={locale} />
+            <DishRow
+              dish={dish}
+              locale={locale}
+              onAvailabilityChange={(available) => onAvailabilityChange(dish, available)}
+            />
           </li>
         ))}
       </ul>

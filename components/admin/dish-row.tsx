@@ -1,10 +1,19 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { Switch } from "@/components/ui/switch";
 import type { Dish, Locale } from "@/lib/data";
 import { formatPrice } from "@/lib/format";
 
-/** Fila de un plato en el panel (Figma 15:3957). No es pulsable. */
-export function DishRow({ dish, locale }: { dish: Dish; locale: Locale }) {
+/** Fila de un plato en el panel (Figma 15:3957). Solo se puede pulsar su interruptor. */
+export function DishRow({
+  dish,
+  locale,
+  onAvailabilityChange,
+}: {
+  dish: Dish;
+  locale: Locale;
+  onAvailabilityChange: (available: boolean) => void;
+}) {
   const t = useTranslations("admin.dishes");
 
   return (
@@ -23,11 +32,20 @@ export function DishRow({ dish, locale }: { dish: Dish; locale: Locale }) {
           <p className="text-small whitespace-nowrap text-text-secondary">
             {formatPrice(dish.priceCents, locale)}
           </p>
-          <p
-            className={`text-small font-normal ${dish.available ? "text-secondary" : "text-muted"}`}
-          >
-            {t(dish.available ? "available" : "soldOut")}
-          </p>
+          <div className="flex items-center gap-1.5">
+            <p
+              className={`text-small font-normal ${dish.available ? "text-secondary" : "text-muted"}`}
+            >
+              {t(dish.available ? "available" : "soldOut")}
+            </p>
+            <Switch
+              checked={dish.available}
+              label={t("availability", { name: dish.name[locale] })}
+              onChange={onAvailabilityChange}
+              // Al enfocarlo, no queda tapado por el botón y la barra fijos (156 px).
+              className="scroll-mb-40"
+            />
+          </div>
         </div>
       </div>
     </article>
