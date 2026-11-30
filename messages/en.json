@@ -59,5 +59,39 @@
     "sulphites": "Sulphites",
     "lupin": "Lupin",
     "molluscs": "Molluscs"
+  },
+  "admin": {
+    "panel": "Restaurant panel",
+    "login": {
+      "title": "Sign in to the panel",
+      "email": "Email",
+      "emailPlaceholder": "Your email",
+      "password": "Password",
+      "passwordPlaceholder": "Your password",
+      "submit": "Sign in",
+      "error": "Wrong email or password",
+      "useDemo": "Use demo account"
+    },
+    "nav": {
+      "label": "Panel sections",
+      "dishes": "Dishes",
+      "categories": "Categories",
+      "restaurant": "Restaurant",
+      "qr": "QR"
+    },
+    "dishes": {
+      "viewMenu": "View menu",
+      "available": "Available",
+      "soldOut": "Sold out",
+      "availability": "Availability of {name}",
+      "newDish": "New dish",
+      "saved": "Changes saved",
+      "saveError": "Changes could not be saved"
+    },
+    "soon": {
+      "message": "Coming soon",
+      "qrTitle": "QR code"
+    },
+    "logout": "Sign out"
   }
 }

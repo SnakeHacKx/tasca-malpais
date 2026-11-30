@@ -40,6 +40,10 @@
   --text-monogram: 10px;
   --text-monogram--line-height: 12px;
   --text-monogram--font-weight: 600;
+  /* Solo para el nombre del restaurante en el login del panel (Figma 11:5965). */
+  --text-identity: 20px;
+  --text-identity--line-height: 24px;
+  --text-identity--font-weight: 600;
 
   /* Sombra de la barra fija de la carta (Figma 8:5521). */
   --shadow-bar: 0 2px 12px rgb(0 0 0 / 0.08);

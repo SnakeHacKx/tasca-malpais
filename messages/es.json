@@ -59,5 +59,39 @@
     "sulphites": "Sulfitos",
     "lupin": "Altramuces",
     "molluscs": "Moluscos"
+  },
+  "admin": {
+    "panel": "Panel del restaurante",
+    "login": {
+      "title": "Entrar al panel",
+      "email": "Correo",
+      "emailPlaceholder": "Tu correo electrónico",
+      "password": "Contraseña",
+      "passwordPlaceholder": "Tu contraseña",
+      "submit": "Entrar",
+      "error": "Correo o contraseña incorrectos",
+      "useDemo": "Usar cuenta de demo"
+    },
+    "nav": {
+      "label": "Secciones del panel",
+      "dishes": "Platos",
+      "categories": "Categorías",
+      "restaurant": "Restaurante",
+      "qr": "QR"
+    },
+    "dishes": {
+      "viewMenu": "Ver carta",
+      "available": "Disponible",
+      "soldOut": "Agotado",
+      "availability": "Disponibilidad de {name}",
+      "newDish": "Nuevo plato",
+      "saved": "Cambios guardados",
+      "saveError": "No se pudieron guardar los cambios"
+    },
+    "soon": {
+      "message": "Disponible pronto",
+      "qrTitle": "Código QR"
+    },
+    "logout": "Cerrar sesión"
   }
 }
