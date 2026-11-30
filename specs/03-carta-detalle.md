@@ -1,6 +1,6 @@
 # SPEC 03 — Carta pública: detalle del plato
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-11-29
 > **Objective:** Al pulsar una tarjeta de plato se abre una hoja inferior con la foto, el nombre, el precio, la descripción y los alérgenos del plato. La hoja se cierra con ×, Esc, toque en el fondo, arrastre o el botón Atrás, y queda reflejada en la URL con `?plato=<id>`.

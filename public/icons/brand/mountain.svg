@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="33.6" viewBox="0 0 40 33.6" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Monta&#195;&#177;a" clip-path="url(#clip0_0_4)">
+<mask id="stroke0_0_4" fill="white">
+<path d="M20 14.9333L12 0L0 33.6H40L30 5.6L20 14.9333Z"/>
+</mask>
+<path id="Marca de la tasca" d="M12 0L20 14.9333L30 5.6L40 33.6H0L12 0Z" stroke-width="3" stroke-linecap="round" stroke="#B5432A" mask="url(#stroke0_0_4)"/>
+</g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="40" height="33.6" fill="white"/>
+</clipPath>
+</defs>
+</svg>

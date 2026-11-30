@@ -2,6 +2,16 @@ import { useTranslations } from "next-intl";
 import type { Category, Dish, Locale } from "@/lib/data";
 import { DishCard } from "./dish-card";
 
+/** Contador de una categoría, p. ej. "4 platos" o "2 bebidas"; lo comparten carta y panel. */
+export function useCategoryCount(category: Category, locale: Locale, count: number): string {
+  const t = useTranslations("menu");
+  const label = category.itemLabel?.[locale] ?? {
+    one: t("items.one"),
+    other: t("items.other"),
+  };
+  return t("count", { count, label: count === 1 ? label.one : label.other });
+}
+
 /** Sección de una categoría (Figma 8:5365): título, contador y tarjetas de plato. */
 export function MenuSection({
   id,
@@ -17,11 +27,7 @@ export function MenuSection({
   locale: Locale;
   onSelectDish: (dishId: string) => void;
 }) {
-  const t = useTranslations("menu");
-  const label = category.itemLabel?.[locale] ?? {
-    one: t("items.one"),
-    other: t("items.other"),
-  };
+  const count = useCategoryCount(category, locale, dishes.length);
   const headingId = `${id}-title`;
 
   return (
@@ -34,12 +40,7 @@ export function MenuSection({
         <h2 id={headingId} className="font-display text-h1 text-text">
           {category.name[locale]}
         </h2>
-        <p className="text-caption whitespace-nowrap text-text-secondary">
-          {t("count", {
-            count: dishes.length,
-            label: dishes.length === 1 ? label.one : label.other,
-          })}
-        </p>
+        <p className="text-caption whitespace-nowrap text-text-secondary">{count}</p>
       </div>
       <ul className="flex flex-col gap-3">
         {dishes.map((dish) => (
