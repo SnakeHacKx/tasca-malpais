@@ -1,8 +1,8 @@
 import Image from "next/image";
-import { Mountain } from "lucide-react";
 import type { Locale, Restaurant } from "@/lib/data";
 import { LanguageSwitcher } from "./language-switcher";
 import { OpenStatus } from "./open-status";
+import { RestaurantSeal } from "./restaurant-seal";
 
 /** Portada de la carta (Figma 8:5106): foto, selector de idioma, sello, nombre y horario. */
 export function RestaurantHero({
@@ -28,13 +28,7 @@ export function RestaurantHero({
         <LanguageSwitcher slug={restaurant.slug} />
       </div>
       <div className="relative flex items-center gap-3">
-        <div
-          aria-hidden="true"
-          className="flex size-12 shrink-0 flex-col items-center justify-center rounded-full border border-border bg-bg"
-        >
-          <Mountain className="size-6 text-primary" />
-          <span className="text-monogram text-text">{restaurant.monogram}</span>
-        </div>
+        <RestaurantSeal monogram={restaurant.monogram} className="size-12" />
         <div className="min-w-0 flex-1 text-surface">
           <p className="text-caption uppercase">{restaurant.type[locale]}</p>
           <h1 className="font-display text-display">{restaurant.name}</h1>

@@ -24,6 +24,21 @@
       "noAllergens": "No declared allergens",
       "close": "Close"
     },
+    "filter": {
+      "button": "Allergens",
+      "buttonCount": "Allergens · {count}",
+      "buttonLabel": "Filter allergens",
+      "buttonLabelCount": "Filter allergens · {count}",
+      "title": "Hide dishes with…",
+      "close": "Close",
+      "clear": "Clear",
+      "apply": "Apply",
+      "active": "Active filter: {allergens}",
+      "remove": "Remove",
+      "emptyTitle": "No dishes match your filter",
+      "emptyHelp": "Try another allergen selection or go back to the full menu.",
+      "emptyAction": "Remove filter"
+    },
     "empty": "The menu has no dishes yet",
     "language": {
       "label": "Language"
