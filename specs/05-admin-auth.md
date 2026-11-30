@@ -1,6 +1,6 @@
 # SPEC 05 — Panel: acceso y lista de platos
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02, SPEC 04
 > **Date:** 2026-11-29
 > **Objective:** Quien gestiona el restaurante entra al panel con una cuenta de demo, ve todos los platos por categoría y marca cada uno como disponible o agotado, y la carta pública lo refleja.
