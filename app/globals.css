@@ -36,6 +36,11 @@
   --text-caption: 12px;
   --text-caption--line-height: 16px;
   --text-caption--font-weight: 400;
+  /* Texto de los campos. Figma usa 15 px, pero por debajo de 16 Safari en iOS hace zoom
+     al enfocar y la página se queda ampliada. */
+  --text-input: 16px;
+  --text-input--line-height: 22px;
+  --text-input--font-weight: 400;
   /* Solo para las iniciales del sello de la portada (Figma 8:5118). */
   --text-monogram: 10px;
   --text-monogram--line-height: 12px;

@@ -15,7 +15,7 @@ export function TextField({
       {/* El anillo interior completa los 2 px del foco sin mover el texto. */}
       <input
         id={id}
-        className="h-12 w-full rounded-lg border border-border bg-surface px-3 text-body text-text outline-hidden placeholder:text-text-secondary focus:border-primary focus:inset-ring focus:inset-ring-primary"
+        className="h-12 w-full rounded-lg border border-border bg-surface px-3 text-input text-text outline-hidden placeholder:text-text-secondary focus:border-primary focus:inset-ring focus:inset-ring-primary"
         {...props}
       />
     </div>

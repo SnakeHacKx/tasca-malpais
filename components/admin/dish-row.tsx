@@ -42,8 +42,8 @@ export function DishRow({
               checked={dish.available}
               label={t("availability", { name: dish.name[locale] })}
               onChange={onAvailabilityChange}
-              // Al enfocarlo, no queda tapado por el botón y la barra fijos (156 px).
-              className="scroll-mb-40"
+              // Al enfocarlo, no queda tapado por el botón, el aviso y la barra (212 px).
+              className="scroll-mb-54"
             />
           </div>
         </div>
