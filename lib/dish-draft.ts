@@ -54,6 +54,26 @@ export function draftFromDish(dish: Dish, locale: Locale): DishDraft {
   };
 }
 
+/** `true` si guardar `a` o `b` daría el mismo plato. */
+export function isSameDraft(a: DishDraft, b: DishDraft): boolean {
+  return JSON.stringify(comparable(a)) === JSON.stringify(comparable(b));
+}
+
+/** Sin lo que se pierde al guardar: espacios, forma de escribir el precio y orden de marcado. */
+function comparable(draft: DishDraft) {
+  return [
+    draft.nameEs.trim(),
+    draft.nameEn.trim(),
+    draft.descriptionEs.trim(),
+    draft.descriptionEn.trim(),
+    parsePrice(draft.price) ?? draft.price.trim(),
+    draft.categoryId,
+    [...draft.allergens].sort(),
+    draft.recommended,
+    draft.image,
+  ];
+}
+
 /** Céntimos, o `null` si no es un precio mayor que 0 con 2 decimales como máximo. */
 export function parsePrice(text: string): number | null {
   const match = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(text.trim());

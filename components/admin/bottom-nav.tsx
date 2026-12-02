@@ -1,6 +1,7 @@
 "use client";
 
 import { List, QrCode, Store, Utensils } from "lucide-react";
+import type { ComponentProps } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
@@ -11,8 +12,20 @@ const TABS = [
   { segment: "qr", label: "qr", Icon: QrCode },
 ] as const;
 
+/** Da el `onNavigate` de un enlace que puede abandonar cambios sin guardar. */
+export type GuardNavigation = (
+  href: string,
+  replace?: boolean,
+) => NonNullable<ComponentProps<typeof Link>["onNavigate"]>;
+
 /** Barra inferior fija del panel (Figma 15:4003). */
-export function BottomNav({ slug }: { slug: string }) {
+export function BottomNav({
+  slug,
+  guardNavigation,
+}: {
+  slug: string;
+  guardNavigation: GuardNavigation;
+}) {
   const pathname = usePathname();
   const t = useTranslations("admin.nav");
 
@@ -30,6 +43,7 @@ export function BottomNav({ slug }: { slug: string }) {
           <Link
             key={segment}
             href={href}
+            onNavigate={guardNavigation(href)}
             aria-current={current ? "page" : active ? "true" : undefined}
             className={`flex h-12.5 min-w-0 flex-1 flex-col items-center justify-center gap-1.5 text-small ${
               active ? "text-primary" : "text-text-secondary"

@@ -10,11 +10,11 @@ export type ButtonVariant = keyof typeof VARIANTS;
 
 /**
  * Aspecto del botón de 48 px (Figma 15:3932). Los iconos heredan el color del texto.
- * `large`: el texto de los botones de un diálogo (Figma 11:6573).
+ * `large`: los botones de un diálogo (Figma 11:6573), con texto mayor y menos margen.
  */
 export const buttonClassName = (variant: ButtonVariant, large = false) =>
-  `flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-center ${
-    large ? "text-body font-semibold" : "text-small"
+  `flex min-h-12 w-full items-center justify-center gap-2 rounded-lg py-2.5 text-center ${
+    large ? "px-2 text-body font-semibold" : "px-4 text-small"
   } ${VARIANTS[variant]}`;
 
 export function Button({

@@ -25,11 +25,12 @@ import {
   draftFromDish,
   draftToDish,
   emptyDraft,
+  isSameDraft,
   validateDraft,
   type DishDraft,
   type DishDraftField,
 } from "@/lib/dish-draft";
-import { PanelNotice, usePanelNotice } from "./panel-guard";
+import { PanelNotice, useLeaveGuard, usePanelNotice } from "./panel-guard";
 import { PhotoPicker } from "./photo-picker";
 
 type Props = { initial: MenuSnapshot; dishId?: string };
@@ -49,6 +50,7 @@ function DishScreen({ initial, dishId }: Props) {
   const { menu, ready } = useMenu(initial);
   const router = useRouter();
   const { dismissNotice } = usePanelNotice();
+  const guardNavigation = useLeaveGuard();
   const t = useTranslations("admin.form");
   const listPath = `/${menu.restaurant.slug}/admin/platos`;
   const dish = menu.dishes.find((candidate) => candidate.id === dishId);
@@ -71,6 +73,7 @@ function DishScreen({ initial, dishId }: Props) {
         <Link
           href={listPath}
           replace
+          onNavigate={guardNavigation(listPath, true)}
           aria-label={t("back")}
           className="-mr-1 flex size-11 shrink-0 items-center text-text"
         >
@@ -103,9 +106,11 @@ function DishFields({
   const t = useTranslations("admin.form");
   const tDialog = useTranslations("admin.dialog");
   const tAllergens = useTranslations("allergens");
-  const [draft, setDraft] = useState<DishDraft>(() =>
+  /** Lo guardado al abrir el formulario. */
+  const [initialDraft] = useState<DishDraft>(() =>
     dish ? draftFromDish(dish, locale) : emptyDraft(),
   );
+  const [draft, setDraft] = useState(initialDraft);
   /** Campos que fallaban en el último intento de guardar. */
   const [flagged, setFlagged] = useState<DishDraftField[]>([]);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -114,6 +119,8 @@ function DishFields({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   /** Mientras se procesa una foto no se puede guardar: iría la anterior. */
   const [processingPhoto, setProcessingPhoto] = useState(false);
+  // Una foto a medio procesar también se perdería.
+  useLeaveGuard(processingPhoto || !isSameDraft(draft, initialDraft));
   /** Cuenta los intentos fallidos, para llevar al resumen en cada uno. */
   const [attempt, setAttempt] = useState(0);
 
