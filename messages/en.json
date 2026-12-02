@@ -86,12 +86,46 @@
       "availability": "Availability of {name}",
       "newDish": "New dish",
       "saved": "Changes saved",
-      "saveError": "Changes could not be saved"
+      "saveError": "Changes could not be saved",
+      "deleted": "Dish deleted",
+      "storageFull": "There is no space left to save. Try another photo or delete a dish."
     },
     "form": {
       "newTitle": "New dish",
       "editTitle": "Edit dish",
-      "back": "Back"
+      "back": "Back",
+      "photo": "Dish photo",
+      "uploadPhoto": "Upload photo",
+      "changePhoto": "Change photo",
+      "photoHelp": "Choose a photo of your dish.",
+      "photoFormats": "JPG, PNG or WebP. It is optimised automatically.",
+      "photoError": "Use a JPG, PNG or WebP photo.",
+      "nameEs": "Name in Spanish",
+      "nameEn": "Name in English",
+      "descriptionEs": "Description in Spanish",
+      "descriptionEn": "Description in English",
+      "price": "Price (€)",
+      "category": "Category",
+      "categoryPlaceholder": "Select a category",
+      "allergens": "Allergens",
+      "recommended": "Mark as recommended",
+      "save": "Save changes",
+      "delete": "Delete dish",
+      "errors": {
+        "nameEs": "Enter the name in Spanish",
+        "price": "The price must be greater than 0",
+        "categoryId": "Choose a category"
+      }
+    },
+    "dialog": {
+      "deleteTitle": "Delete {name}?",
+      "deleteMessage": "This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete",
+      "discardTitle": "Discard changes?",
+      "discardMessage": "Your unsaved changes will be lost.",
+      "keepEditing": "Keep editing",
+      "discard": "Discard"
     },
     "soon": {
       "message": "Coming soon",
