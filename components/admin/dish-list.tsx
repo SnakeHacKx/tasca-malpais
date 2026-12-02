@@ -8,6 +8,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import {
   getMenuRepository,
+  StorageFullError,
   type Category,
   type Dish,
   type Locale,
@@ -106,9 +107,9 @@ function useAvailability(reload: () => Promise<void>, showNotice: (key: NoticeKe
 
     try {
       await getMenuRepository().saveDish({ ...dish, available });
-    } catch {
+    } catch (error) {
       settle();
-      showNotice("saveError");
+      showNotice(error instanceof StorageFullError ? "storageFull" : "saveError");
       return;
     }
     showNotice("saved");

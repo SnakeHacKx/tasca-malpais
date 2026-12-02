@@ -19,7 +19,7 @@ import { BottomNav } from "./bottom-nav";
 
 const NOTICE_MS = 3000;
 
-const NOTICE_TONES = { saved: "success", saveError: "error" } as const;
+const NOTICE_TONES = { saved: "success", saveError: "error", storageFull: "error" } as const;
 
 /** Clave del texto del aviso, en `admin.dishes`. */
 export type NoticeKey = keyof typeof NOTICE_TONES;

@@ -13,6 +13,7 @@ import {
   ALLERGENS,
   getMenuRepository,
   localizedText,
+  StorageFullError,
   type AllergenId,
   type Dish,
   type Locale,
@@ -28,6 +29,7 @@ import {
   type DishDraftField,
 } from "@/lib/dish-draft";
 import { PanelNotice, usePanelNotice } from "./panel-guard";
+import { PhotoPicker } from "./photo-picker";
 
 type Props = { initial: MenuSnapshot; dishId?: string };
 
@@ -106,6 +108,8 @@ function DishFields({
   const [flagged, setFlagged] = useState<DishDraftField[]>([]);
   const summaryRef = useRef<HTMLDivElement>(null);
   const savingRef = useRef(false);
+  /** Mientras se procesa una foto no se puede guardar: iría la anterior. */
+  const [processingPhoto, setProcessingPhoto] = useState(false);
   /** Cuenta los intentos fallidos, para llevar al resumen en cada uno. */
   const [attempt, setAttempt] = useState(0);
 
@@ -135,7 +139,7 @@ function DishFields({
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (savingRef.current) return;
+    if (savingRef.current || processingPhoto) return;
     setFlagged(invalid);
     if (invalid.length > 0) {
       setAttempt((current) => current + 1);
@@ -144,9 +148,10 @@ function DishFields({
     savingRef.current = true;
     try {
       await getMenuRepository().saveDish(draftToDish(draft, menu, dish));
-    } catch {
+    } catch (error) {
+      // Sigue en el formulario con lo escrito.
       savingRef.current = false;
-      showNotice("saveError");
+      showNotice(error instanceof StorageFullError ? "storageFull" : "saveError");
       return;
     }
     showNotice("saved");
@@ -180,6 +185,11 @@ function DishFields({
           </ul>
         </div>
       )}
+      <PhotoPicker
+        value={draft.image}
+        onChange={(image) => update("image", image)}
+        onBusyChange={setProcessingPhoto}
+      />
       <TextField
         label={t("nameEs")}
         name="nameEs"
@@ -262,7 +272,9 @@ function DishFields({
       {/* Acciones fijas (Figma 11:6267), justo encima de la barra inferior. */}
       <div className="fixed inset-x-0 bottom-20 z-20 mx-auto w-full max-w-lg border-t border-border bg-bg px-4 py-2">
         <PanelNotice />
-        <Button type="submit">{t("save")}</Button>
+        <Button type="submit" disabled={processingPhoto}>
+          {t("save")}
+        </Button>
       </div>
     </form>
   );
