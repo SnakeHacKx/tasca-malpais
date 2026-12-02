@@ -143,6 +143,7 @@
       "editTitle": "Edit category",
       "nameEs": "Name in Spanish",
       "nameEn": "Name in English",
+      "close": "Close",
       "delete": "Delete category",
       "errors": {
         "required": "Enter the name in Spanish",

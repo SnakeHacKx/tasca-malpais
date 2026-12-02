@@ -18,6 +18,7 @@ export function CategoryRow({
   handleProps,
   helpId,
   onStep,
+  onEdit,
 }: {
   category: Category;
   locale: Locale;
@@ -28,6 +29,7 @@ export function CategoryRow({
   helpId: string;
   /** Mover una posición con el teclado. */
   onStep: (delta: -1 | 1) => void;
+  onEdit: () => void;
 }) {
   const t = useTranslations("admin.categories");
   const name = localizedText(category.name, locale);
@@ -72,7 +74,9 @@ export function CategoryRow({
       </div>
       <button
         type="button"
+        aria-haspopup="dialog"
         aria-label={t("edit", { name })}
+        onClick={onEdit}
         className={`${ACTION} cursor-pointer text-primary`}
       >
         <Pencil {...ICON} />

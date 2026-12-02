@@ -15,13 +15,15 @@ import {
 import { useMenu } from "@/lib/data/use-menu";
 import { moveCategory } from "@/lib/category-draft";
 import { CategoryRow } from "./category-row";
+import { CategorySheet } from "./category-sheet";
 import { PanelNotice, usePanelNotice, type NoticeKey } from "./panel-guard";
 import { useDragReorder } from "./use-drag-reorder";
 
 /** Categorías de la carta en el panel (Figma A6 11:6579). */
 export function CategoryList({ initial }: { initial: MenuSnapshot }) {
   const { menu, ready, reload } = useMenu(initial);
-  const { showNotice } = usePanelNotice();
+  const { showNotice, dismissNotice } = usePanelNotice();
+  const sheet = useCategorySheet(dismissNotice);
   const { categories, move } = useCategoryOrder(menu, reload, showNotice);
   const ids = categories.map((category) => category.id);
   const { listRef, draggingId, handleProps, itemStyle } = useDragReorder(ids, move);
@@ -46,6 +48,13 @@ export function CategoryList({ initial }: { initial: MenuSnapshot }) {
       }),
     );
     void move(category.id, to);
+  }
+
+  async function handleSaved() {
+    // Ya está guardada: si no se puede releer, se verá al volver a la pantalla.
+    await reload().catch(() => {});
+    sheet.close();
+    showNotice("saved");
   }
 
   return (
@@ -84,6 +93,7 @@ export function CategoryList({ initial }: { initial: MenuSnapshot }) {
                         handleProps={handleProps(category.id)}
                         helpId={helpId}
                         onStep={(delta) => step(category, index, delta)}
+                        onEdit={() => sheet.open(category)}
                       />
                     </li>
                   );
@@ -94,7 +104,12 @@ export function CategoryList({ initial }: { initial: MenuSnapshot }) {
                 {t("categories.empty")}
               </p>
             )}
-            <Button large className="scroll-mb-36">
+            <Button
+              large
+              aria-haspopup="dialog"
+              onClick={() => sheet.open()}
+              className="scroll-mb-36"
+            >
               <Plus aria-hidden="true" size={20} strokeWidth={1.6} absoluteStrokeWidth />
               {t("categories.new")}
             </Button>
@@ -111,8 +126,40 @@ export function CategoryList({ initial }: { initial: MenuSnapshot }) {
       <div className="fixed inset-x-0 bottom-23 z-20 mx-auto w-full max-w-lg">
         <PanelNotice />
       </div>
+      <CategorySheet
+        open={sheet.isOpen}
+        visit={sheet.visit}
+        menu={menu}
+        category={sheet.category}
+        onClose={sheet.close}
+        onSaved={handleSaved}
+      />
     </main>
   );
+}
+
+/** Estado de la hoja de crear y editar. */
+function useCategorySheet(dismissNotice: () => void) {
+  /** La categoría se conserva al cerrar: la hoja sigue pintada mientras sale. */
+  const [state, setState] = useState<{ isOpen: boolean; visit: number; category?: Category }>({
+    isOpen: false,
+    visit: 0,
+  });
+  const close = () => setState((current) => ({ ...current, isOpen: false }));
+
+  // Next conserva oculta la pantalla: al volver, la hoja no debe seguir abierta.
+  useLayoutEffect(() => () => setState((current) => ({ ...current, isOpen: false })), []);
+
+  return {
+    ...state,
+    close,
+    /** Sin categoría, la hoja crea una nueva. */
+    open(category?: Category) {
+      // Los avisos anteriores no pertenecen a esta hoja.
+      dismissNotice();
+      setState((current) => ({ isOpen: true, visit: current.visit + 1, category }));
+    },
+  };
 }
 
 /**

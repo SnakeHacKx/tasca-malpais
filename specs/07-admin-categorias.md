@@ -171,6 +171,7 @@ Textos nuevos:
 | `categories.editTitle` | Editar categoría | Edit category |
 | `categories.nameEs` | Nombre en español | Name in Spanish |
 | `categories.nameEn` | Nombre en inglés | Name in English |
+| `categories.close` | Cerrar | Close |
 | `categories.delete` | Borrar categoría | Delete category |
 | `categories.errors.required` | Escribe el nombre en español | Enter the name in Spanish |
 | `categories.errors.duplicate` | Ya existe una categoría con ese nombre | A category with that name already exists |
