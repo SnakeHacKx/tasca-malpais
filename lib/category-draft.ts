@@ -63,12 +63,10 @@ export function draftToCategory(
   };
 }
 
-/** Ids con `id` intercambiado con su vecino; sin cambios en los extremos. */
-export function moveCategory(orderedIds: string[], id: string, direction: "up" | "down"): string[] {
-  const ids = [...orderedIds];
-  const from = ids.indexOf(id);
-  const to = from + (direction === "up" ? -1 : 1);
-  if (from === -1 || to < 0 || to >= ids.length) return ids;
-  [ids[from], ids[to]] = [ids[to], ids[from]];
+/** Ids con `id` llevado a la posición `toIndex`, acotada a la lista. */
+export function moveCategory(orderedIds: string[], id: string, toIndex: number): string[] {
+  if (!orderedIds.includes(id)) return [...orderedIds];
+  const ids = orderedIds.filter((other) => other !== id);
+  ids.splice(Math.min(Math.max(toIndex, 0), ids.length), 0, id);
   return ids;
 }

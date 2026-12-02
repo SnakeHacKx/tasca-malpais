@@ -23,7 +23,9 @@ Figma cubierto:
 
 Figma no tiene pantalla para crear, editar ni borrar una categoría. La hoja y los diálogos siguen el estilo de A3 (campos) y A5 (diálogo `11:6569`).
 
-Maestros (`15:4057`): Botón `15:3932`, Campo de texto `15:3984`, Navegación inferior `15:4003` e iconos de interfaz `15:4059` (`plus`). Los iconos `arrow-up` (`11:6991`), `arrow-down` (`11:6994`) y `pencil` (`11:6997`) solo aparecen en la pantalla.
+La pantalla se aparta de A6 en el orden: en lugar de las flechas, cada tarjeta lleva a la izquierda un asa de seis puntos para arrastrarla.
+
+Maestros (`15:4057`): Botón `15:3932`, Campo de texto `15:3984`, Navegación inferior `15:4003` e iconos de interfaz `15:4059` (`plus`). El icono `pencil` (`11:6997`) solo aparece en la pantalla. El asa usa `grip-vertical` de lucide, que no está en Figma.
 
 ## Scope
 
@@ -32,13 +34,15 @@ Maestros (`15:4057`): Botón `15:3932`, Campo de texto `15:3984`, Navegación in
 - **Pantalla Categorías (A6)** en `admin/categorias`, en lugar de "Disponible pronto":
   - Título "Categorías" e instrucción "Organiza las secciones de tu carta."
   - Una tarjeta por categoría, en el orden de la carta. Lleva el nombre en español y, debajo, el inglés. Si falta el inglés, la segunda línea no aparece.
-  - Botones subir, bajar y editar, y "Nueva categoría" al final de la lista.
+  - Asa de arrastre, botón editar y "Nueva categoría" al final de la lista.
   - Sin categorías, la lista muestra "Aún no hay categorías." y el botón.
 - **Reordenar:**
-  - Subir o bajar intercambia la categoría con su vecina y guarda al instante con `reorderCategories`.
-  - Al guardar sale "Cambios guardados". Si falla, la lista vuelve al orden guardado y sale el aviso de error.
-  - Subir está desactivado en la primera y bajar en la última, atenuados como en Figma.
-  - El foco sigue a la categoría movida.
+  - Se arrastra una tarjeta desde su asa de seis puntos, con el dedo o el ratón. El resto de la tarjeta permite desplazar la página.
+  - Mientras se arrastra, la tarjeta se resalta y las demás le abren hueco. Cerca de los bordes, la página se desplaza sola.
+  - Al soltar en otra posición se guarda al instante con `reorderCategories`, sin aviso de éxito.
+  - Si falla, la lista vuelve al orden guardado y sale el aviso de error.
+  - Esc cancela el arrastre sin guardar.
+  - Con teclado: con el asa enfocada, las flechas ↑ y ↓ mueven la categoría una posición. El foco la sigue y el lector de pantalla anuncia la posición nueva.
 - **Hoja de categoría:**
   - "Nueva categoría" y el lápiz abren una hoja inferior (`BottomSheet`) con título "Nueva categoría" o "Editar categoría".
   - Campos: nombre en español y nombre en inglés.
@@ -58,7 +62,7 @@ Maestros (`15:4057`): Botón `15:3932`, Campo de texto `15:3984`, Navegación in
 - **Cambios sin guardar:** cerrar la hoja con cambios (×, Esc, arrastre o fondo) pregunta "¿Descartar los cambios?" con el diálogo de la spec 06. Sin cambios, o tras deshacerlos a mano, se cierra sin preguntar.
 - **Hoja nueva en cada apertura:** parte de lo guardado y sin errores.
 - **Sin espacio:** si un guardado no cabe, no se guarda nada y sale el aviso de la spec 06. La hoja sigue abierta con lo escrito.
-- **Avisos:** flotan 3 segundos sobre la barra inferior, sin mover nada, y dejan pasar los toques, como en la spec 06.
+- **Avisos:** al guardar o borrar desde la hoja, y al fallar cualquier cambio, flotan 3 segundos sobre la barra inferior, sin mover nada, y dejan pasar los toques, como en la spec 06.
 - **Respaldo de idioma:** el nombre de la categoría usa `localizedText` en las pestañas y secciones de la carta, en la lista de platos y en el selector del formulario de plato.
 - **Carta pública:** refleja el orden y los nombres nuevos al recargarla. Las categorías vacías siguen ocultas en la carta.
 - **Textos** nuevos en `messages/{es,en}.json`.
@@ -69,7 +73,7 @@ Maestros (`15:4057`): Botón `15:3932`, Campo de texto `15:3984`, Navegación in
 - QR (A8): spec 09.
 - Pedidos: pasa a ser la spec 10.
 - Editar el sustantivo del contador (`itemLabel`).
-- Reordenar arrastrando, y reordenar platos.
+- Reordenar platos.
 - Borrar una categoría junto con sus platos, o moverlos desde la hoja.
 - Ocultar una categoría sin borrarla.
 - Sincronización en vivo entre pestañas.
@@ -122,8 +126,8 @@ function validateCategoryDraft(
 ): CategoryNameError | null;
 /** Categoría lista para guardar. `previous` falta en una nueva. */
 function draftToCategory(draft: CategoryDraft, menu: MenuSnapshot, previous?: Category): Category;
-/** Ids con `id` intercambiado con su vecino; sin cambios en los extremos. */
-function moveCategory(orderedIds: string[], id: string, direction: "up" | "down"): string[];
+/** Ids con `id` llevado a la posición `toIndex`, acotada a la lista. */
+function moveCategory(orderedIds: string[], id: string, toIndex: number): string[];
 ```
 
 Convenciones:
@@ -140,6 +144,7 @@ Archivos de UI:
 ```
 app/[locale]/[restaurant]/admin/(panel)/categorias/page.tsx   lista en lugar de "Disponible pronto"
 components/admin/{category-list,category-row,category-sheet}.tsx   (nuevos)
+components/admin/use-drag-reorder.ts   (nuevo)
 components/ui/confirm-dialog.tsx       variante de un solo botón
 components/admin/panel-guard.tsx       aviso "Categoría borrada"
 components/admin/coming-soon.tsx       sin "nav.categories"
@@ -158,8 +163,9 @@ Textos nuevos:
 | `categories.intro` | Organiza las secciones de tu carta. | Organise the sections of your menu. |
 | `categories.empty` | Aún no hay categorías. | There are no categories yet. |
 | `categories.new` | Nueva categoría | New category |
-| `categories.moveUp` | Subir {name} | Move {name} up |
-| `categories.moveDown` | Bajar {name} | Move {name} down |
+| `categories.move` | Mover {name} | Move {name} |
+| `categories.moveHelp` | Arrastra, o usa las flechas arriba y abajo. | Drag, or use the up and down arrow keys. |
+| `categories.moved` | {name}: posición {position} de {total} | {name}: position {position} of {total} |
 | `categories.edit` | Editar {name} | Edit {name} |
 | `categories.newTitle` | Nueva categoría | New category |
 | `categories.editTitle` | Editar categoría | Edit category |
@@ -188,7 +194,7 @@ Textos nuevos:
 2. **Lista y orden.**
    - Añadir los textos.
    - Crear `CategoryList` y `CategoryRow` en `admin/categorias`, con el aviso flotante sobre la barra inferior.
-   - Subir y bajar guardan al instante y vuelven atrás si falla. El lápiz y "Nueva categoría" aún no hacen nada.
+   - Arrastrar desde el asa, o usar las flechas del teclado, guarda al instante y vuelve atrás si falla. El lápiz y "Nueva categoría" aún no hacen nada.
    - Verificación: los criterios de la lista y del orden.
 3. **Hoja de crear y editar.**
    - Crear `CategorySheet` con validación, duplicados, guardado y falta de espacio.
@@ -207,11 +213,16 @@ Textos nuevos:
 - [ ] `corepack pnpm lint` y `corepack pnpm build` terminan sin errores ni warnings nuevos.
 - [ ] Sin sesión, `admin/categorias` lleva al login sin mostrar la lista.
 - [ ] Categorías muestra la instrucción y las 4 categorías del seed en el orden de la carta, con su nombre en español y en inglés; "Categorías" tiene `aria-current`.
-- [ ] Subir está desactivado en "Entrantes" y bajar en "Bebidas".
-- [ ] Bajar "Entrantes" la pone segunda, muestra "Cambios guardados", el foco sigue en la tarjeta movida y la carta muestra el nuevo orden en pestañas y secciones tras recargar.
-- [ ] Varios toques seguidos acaban en el orden esperado, también tras recargar.
+- [ ] Cada tarjeta tiene a la izquierda un asa de seis puntos y no hay flechas.
+- [ ] Arrastrar "Entrantes" una posición abajo la deja segunda, sin aviso, y la carta muestra el nuevo orden en pestañas y secciones tras recargar.
+- [ ] Una tarjeta se puede arrastrar de un extremo al otro de la lista y no se sale de ella.
+- [ ] Soltar en el mismo sitio, o pulsar Esc durante el arrastre, no cambia ni guarda nada.
+- [ ] Deslizar el dedo fuera del asa desplaza la página sin mover tarjetas; en un iPhone, arrastrar desde el asa no la desplaza.
+- [ ] Con más categorías de las que caben, arrastrar cerca del borde desplaza la página.
+- [ ] Con el asa enfocada, ↓ y ↑ mueven la categoría, el foco la sigue y se anuncia su posición; en los extremos no pasa nada.
+- [ ] Varios movimientos seguidos acaban en el orden esperado, también tras recargar.
 - [ ] Forzando temporalmente que `reorderCategories` falle, la lista vuelve al orden guardado y sale "No se pudieron guardar los cambios".
-- [ ] Cada botón de flecha y el lápiz tienen nombre accesible con la categoría ("Subir Postres") y su zona pulsable mide al menos 44 px.
+- [ ] El asa y el lápiz tienen nombre accesible con la categoría ("Mover Postres") y su zona pulsable mide al menos 44 px.
 - [ ] "Nueva categoría" abre la hoja vacía con el título "Nueva categoría" y sin "Borrar categoría".
 - [ ] Guardar con el nombre en español vacío o con solo espacios muestra "Escribe el nombre en español" y no guarda nada.
 - [ ] Guardar "  postres " o "Postrés" como nueva muestra "Ya existe una categoría con ese nombre".
@@ -238,13 +249,13 @@ Textos nuevos:
 - [ ] En `/en/tasca-malpais/admin/categorias` todos los textos salen en inglés.
 - [ ] La carta, el filtro de alérgenos y las pantallas de las specs 05 y 06 siguen funcionando.
 - [ ] No hay colores hexadecimales ni tamaños de fuente sueltos en `app/` y `components/`. Ningún archivo de `app/` ni `components/` importa `local-repository.ts`.
-- [ ] A 390×844, la lista se corresponde con A6, salvo los iconos de la barra inferior.
+- [ ] A 390×844, la lista se corresponde con A6, salvo el asa en lugar de las flechas y los iconos de la barra inferior.
 
 ## Decisions
 
 - **Sí:** dividir la 07 prevista en tres specs: categorías, restaurante y QR. **No:** una sola spec, con tres pantallas y decisiones de datos distintas.
 - **Sí:** hoja inferior para crear y editar, porque son dos campos y no hay pantalla en Figma. **No:** ruta propia ni edición dentro de la tarjeta.
-- **Sí:** guardar el orden al instante, como el interruptor de disponibilidad. **No:** un modo de ordenar con botón Guardar, que Figma no tiene.
+- **Sí:** guardar el orden al soltar. **No:** un modo de ordenar con botón Guardar, que Figma no tiene.
 - **Sí:** `reorderCategories`, que escribe todo el orden de una vez. **No:** dos `saveCategory`, que pueden quedar a medias con órdenes repetidos.
 - **Sí:** borrar solo categorías vacías, también en el repositorio. **No:** borrar en cascada, que pierde platos sin querer.
 - **Sí:** el botón de borrar sigue activo y explica por qué no se puede. **No:** botón desactivado, que se entiende peor con lector de pantalla.
@@ -252,13 +263,17 @@ Textos nuevos:
 - **Sí:** sin nombres duplicados en español, para que el selector del plato no tenga dos iguales.
 - **Sí:** preguntar antes de descartar cambios al cerrar la hoja, como el formulario de plato.
 - **Sí:** `itemLabel` no se edita; las nuevas usan "plato/platos". **No:** cuatro campos más que Figma no tiene.
-- **Sí:** flechas como en Figma. **No:** arrastrar, frágil en móvil y poco accesible.
+- **Sí:** arrastrar desde un asa de seis puntos, decidido al revisar el paso 2. **No:** las flechas de Figma, que resultaban feas.
+- **Sí:** arrastre propio con eventos de puntero. **No:** añadir una librería para una lista corta.
+- **Sí:** reordenar sin aviso de éxito, porque el resultado ya se ve. **No:** "Cambios guardados" en cada movimiento.
 
 ## Risks
 
 | Riesgo | Mitigación |
 |---|---|
-| Al mover una tarjeta se pierde el foco, o queda en una flecha que pasa a estar desactivada | Las tarjetas se identifican por id y el foco se devuelve a la tarjeta movida. Si su flecha queda desactivada, va a la otra. |
+| Arrastrar en un móvil puede confundirse con desplazar la página | Solo arrastra el asa, que desactiva el gesto de desplazamiento. Hay un criterio en iPhone. |
+| Con un lector de pantalla táctil no hay flechas de teclado | Se acepta: en iOS queda el gesto de tocar dos veces y mantener para arrastrar. |
+| Al mover con teclado se pierde el foco | Las tarjetas se identifican por id y el foco se devuelve al asa de la movida. |
 | El diálogo de confirmar sobre la hoja: Esc o el fondo pueden cerrar los dos | Los dos son `<dialog>` modales en la capa superior. Hay un criterio para Esc. |
 | Dos pestañas abiertas pueden mandar un orden con categorías de más o de menos | `reorderCategories` falla si los ids no coinciden con los guardados; la lista se vuelve a leer y sale el aviso. |
 | Otra pestaña añade platos a una categoría que se está borrando | El repositorio vuelve a comprobarlo y lanza `CategoryNotEmptyError`. |
@@ -270,7 +285,7 @@ Textos nuevos:
 
 - Datos del restaurante (spec 08) y QR (spec 09).
 - Pedidos (spec 10, fase 2).
-- Editar `itemLabel`, arrastrar para ordenar, ocultar categorías y borrarlas con sus platos.
+- Editar `itemLabel`, reordenar platos, ocultar categorías y borrarlas con sus platos.
 - Sincronización en vivo, tests automáticos, modo oscuro y escritorio.
 
 Cada uno de esos puntos, si se hace, va en su propia spec.
