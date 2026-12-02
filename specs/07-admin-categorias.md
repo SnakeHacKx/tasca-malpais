@@ -1,6 +1,6 @@
 # SPEC 07 — Panel: categorías
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 01, SPEC 02, SPEC 05, SPEC 06
 > **Date:** 2026-12-02
 > **Objective:** Quien gestiona el restaurante crea, renombra, reordena y borra las categorías de la carta desde el panel, y la carta pública lo refleja.
