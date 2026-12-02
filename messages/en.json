@@ -88,6 +88,11 @@
       "saved": "Changes saved",
       "saveError": "Changes could not be saved"
     },
+    "form": {
+      "newTitle": "New dish",
+      "editTitle": "Edit dish",
+      "back": "Back"
+    },
     "soon": {
       "message": "Coming soon",
       "qrTitle": "QR code"

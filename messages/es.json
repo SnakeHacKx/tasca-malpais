@@ -88,6 +88,11 @@
       "saved": "Cambios guardados",
       "saveError": "No se pudieron guardar los cambios"
     },
+    "form": {
+      "newTitle": "Nuevo plato",
+      "editTitle": "Editar plato",
+      "back": "Volver"
+    },
     "soon": {
       "message": "Disponible pronto",
       "qrTitle": "Código QR"

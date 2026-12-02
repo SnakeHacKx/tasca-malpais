@@ -23,12 +23,14 @@ export function BottomNav({ slug }: { slug: string }) {
     >
       {TABS.map(({ segment, label, Icon }) => {
         const href = `/${slug}/admin/${segment}`;
-        const active = pathname === href;
+        // Sigue marcada en las pantallas que cuelgan de la sección.
+        const current = pathname === href;
+        const active = current || pathname.startsWith(`${href}/`);
         return (
           <Link
             key={segment}
             href={href}
-            aria-current={active ? "page" : undefined}
+            aria-current={current ? "page" : active ? "true" : undefined}
             className={`flex h-12.5 min-w-0 flex-1 flex-col items-center justify-center gap-1.5 text-small ${
               active ? "text-primary" : "text-text-secondary"
             }`}

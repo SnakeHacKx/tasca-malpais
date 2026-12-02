@@ -1,16 +1,20 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Switch } from "@/components/ui/switch";
+import { Link } from "@/i18n/navigation";
 import { dishImageSrc, localizedText, type Dish, type Locale } from "@/lib/data";
 import { formatPrice } from "@/lib/format";
 
-/** Fila de un plato en el panel (Figma 15:3957). Solo se puede pulsar su interruptor. */
+/** Fila de un plato en el panel (Figma 15:3957). Toda ella abre la edición, salvo el interruptor. */
 export function DishRow({
   dish,
+  href,
   locale,
   onAvailabilityChange,
 }: {
   dish: Dish;
+  /** Ruta de edición. */
+  href: string;
   locale: Locale;
   onAvailabilityChange: (available: boolean) => void;
 }) {
@@ -18,7 +22,7 @@ export function DishRow({
   const name = localizedText(dish.name, locale);
 
   return (
-    <article className="flex min-h-25 items-start gap-3 rounded-xl bg-surface p-3">
+    <article className="relative flex min-h-25 items-start gap-3 rounded-xl bg-surface p-3">
       {/* Decorativa: el nombre del plato va justo al lado. */}
       <Image
         src={dishImageSrc(dish)}
@@ -43,12 +47,19 @@ export function DishRow({
               checked={dish.available}
               label={t("availability", { name })}
               onChange={onAvailabilityChange}
-              // Al enfocarlo, no queda tapado por el botón, el aviso y la barra (212 px).
-              className="scroll-mb-54"
+              // Por encima del enlace de la fila. Al enfocarlo, no queda tapado por el botón,
+              // el aviso y la barra (232 px).
+              className="relative z-10 scroll-mb-58"
             />
           </div>
         </div>
       </div>
+      {/* Cubre la fila: así el nombre accesible es solo el del plato y el h3 sigue siendo h3. */}
+      <Link
+        href={href}
+        aria-label={name}
+        className="absolute inset-0 scroll-mb-58 rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
+      />
     </article>
   );
 }
