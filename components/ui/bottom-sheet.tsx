@@ -78,10 +78,11 @@ function releaseSheet(dialog: HTMLDialogElement) {
 }
 
 /**
- * Impide que la página se desplace bajo la hoja; `scroller` conserva su scroll propio.
+ * Impide que la página se desplace bajo una hoja o un diálogo; `scroller` conserva su
+ * scroll propio.
  * Devuelve la función que lo deshace.
  */
-function lockPageScroll(scroller: Element) {
+export function lockPageScroll(scroller: Element) {
   const root = document.documentElement;
   const { overflow } = root.style;
   const { scrollY } = window;

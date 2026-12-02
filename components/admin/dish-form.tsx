@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, CircleAlert } from "lucide-react";
+import { ArrowLeft, CircleAlert, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SelectField } from "@/components/ui/select-field";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
@@ -100,6 +101,7 @@ function DishFields({
   const router = useRouter();
   const { showNotice } = usePanelNotice();
   const t = useTranslations("admin.form");
+  const tDialog = useTranslations("admin.dialog");
   const tAllergens = useTranslations("allergens");
   const [draft, setDraft] = useState<DishDraft>(() =>
     dish ? draftFromDish(dish, locale) : emptyDraft(),
@@ -107,7 +109,9 @@ function DishFields({
   /** Campos que fallaban en el último intento de guardar. */
   const [flagged, setFlagged] = useState<DishDraftField[]>([]);
   const summaryRef = useRef<HTMLDivElement>(null);
+  /** Hay un guardado o un borrado en marcha. */
   const savingRef = useRef(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   /** Mientras se procesa una foto no se puede guardar: iría la anterior. */
   const [processingPhoto, setProcessingPhoto] = useState(false);
   /** Cuenta los intentos fallidos, para llevar al resumen en cada uno. */
@@ -145,16 +149,30 @@ function DishFields({
       setAttempt((current) => current + 1);
       return;
     }
+    await persist(
+      () => getMenuRepository().saveDish(draftToDish(draft, menu, dish)),
+      "saved",
+    );
+  }
+
+  async function handleDelete({ restaurantId, id }: Dish) {
+    setConfirmingDelete(false);
+    await persist(() => getMenuRepository().deleteDish(restaurantId, id), "deleted");
+  }
+
+  /** Escribe en el repositorio y, si sale bien, vuelve a la lista con el aviso. */
+  async function persist(write: () => Promise<void>, done: "saved" | "deleted") {
+    if (savingRef.current) return;
     savingRef.current = true;
     try {
-      await getMenuRepository().saveDish(draftToDish(draft, menu, dish));
+      await write();
     } catch (error) {
       // Sigue en el formulario con lo escrito.
       savingRef.current = false;
       showNotice(error instanceof StorageFullError ? "storageFull" : "saveError");
       return;
     }
-    showNotice("saved");
+    showNotice(done);
     // `replace`: Atrás no vuelve a abrir el formulario.
     router.replace(listPath);
   }
@@ -162,7 +180,11 @@ function DishFields({
   return (
     // `noValidate`: los errores se muestran con el diseño del panel.
     // El margen inferior deja el último campo por encima de las acciones y del aviso.
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 px-4 pt-2 pb-37">
+    <form
+      noValidate
+      onSubmit={handleSubmit}
+      className={`flex flex-col gap-5 px-4 pt-2 ${dish ? "pb-46" : "pb-37"}`}
+    >
       {errors.length > 0 && (
         // Resumen de errores (Figma 11:6294).
         <div
@@ -270,12 +292,34 @@ function DishFields({
         />
       </div>
       {/* Acciones fijas (Figma 11:6267), justo encima de la barra inferior. */}
-      <div className="fixed inset-x-0 bottom-20 z-20 mx-auto w-full max-w-lg border-t border-border bg-bg px-4 py-2">
+      <div className="fixed inset-x-0 bottom-20 z-20 mx-auto flex w-full max-w-lg flex-col gap-1 border-t border-border bg-bg px-4 py-2">
         <PanelNotice />
         <Button type="submit" disabled={processingPhoto}>
           {t("save")}
         </Button>
+        {dish && (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setConfirmingDelete(true)}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg text-body font-medium text-primary focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <Trash2 aria-hidden="true" size={18} strokeWidth={1.6} absoluteStrokeWidth />
+            {t("delete")}
+          </button>
+        )}
       </div>
+      {dish && (
+        <ConfirmDialog
+          open={confirmingDelete}
+          title={tDialog("deleteTitle", { name: localizedText(dish.name, locale) })}
+          message={tDialog("deleteMessage")}
+          cancelLabel={tDialog("cancel")}
+          confirmLabel={tDialog("confirmDelete")}
+          onCancel={() => setConfirmingDelete(false)}
+          onConfirm={() => void handleDelete(dish)}
+        />
+      )}
     </form>
   );
 }
