@@ -1,6 +1,6 @@
 # SPEC 06 — Panel: crear, editar y borrar platos
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02, SPEC 03, SPEC 05
 > **Date:** 2026-11-29
 > **Objective:** Quien gestiona el restaurante crea, edita y borra platos desde el panel, con foto incluida, y la carta pública lo refleja.
