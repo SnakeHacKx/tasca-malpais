@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCategoryCount } from "@/components/menu/menu-section";
-import { Button } from "@/components/ui/button";
-import { Toast } from "@/components/ui/toast";
+import { buttonClassName } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import {
   getMenuRepository,
+  StorageFullError,
   type Category,
   type Dish,
   type Locale,
@@ -16,13 +16,12 @@ import {
 } from "@/lib/data";
 import { useMenu } from "@/lib/data/use-menu";
 import { DishRow } from "./dish-row";
-
-const NOTICE_MS = 3000;
+import { PanelNotice, usePanelNotice, type NoticeKey } from "./panel-guard";
 
 /** Lista de platos del panel (Figma A2 11:6008). */
 export function DishList({ initial }: { initial: MenuSnapshot }) {
   const { menu, ready, reload } = useMenu(initial);
-  const [notice, showNotice] = useNotice();
+  const { showNotice } = usePanelNotice();
   const { pending, change } = useAvailability(reload, showNotice);
   // El layout solo deja pasar los idiomas de `routing.locales`.
   const locale = useLocale() as Locale;
@@ -58,12 +57,13 @@ export function DishList({ initial }: { initial: MenuSnapshot }) {
       {/* Hasta leer el repositorio no se pinta: se guardaría sobre los datos del seed. */}
       {ready && (
         // El margen inferior deja el último plato por encima del botón y del aviso fijos.
-        <div className="flex flex-col gap-6 px-4 pt-2 pb-34">
+        <div className="flex flex-col gap-6 px-4 pt-2 pb-38">
           {sections.map(({ category, dishes }) => (
             <DishSection
               key={category.id}
               category={category}
               dishes={dishes}
+              slug={menu.restaurant.slug}
               locale={locale}
               onAvailabilityChange={change}
             />
@@ -71,41 +71,21 @@ export function DishList({ initial }: { initial: MenuSnapshot }) {
         </div>
       )}
       {/* Acciones de la lista (Figma 11:6152), justo encima de la barra inferior. */}
-      <div className="fixed inset-x-0 bottom-20 z-10 mx-auto w-full max-w-lg bg-bg px-4 pt-3">
-        {/* Se activa con el alta de platos (spec 06). */}
-        <Button disabled>{t("dishes.newDish")}</Button>
-        {/* El aviso va bajo el botón y lo empuja hacia arriba (Figma A9 11:6880). */}
-        <div role="status" className={notice ? "pt-4 pb-3" : "pb-4"}>
-          {notice && (
-            <Toast tone={notice.saved ? "success" : "error"}>
-              {t(notice.saved ? "dishes.saved" : "dishes.saveError")}
-            </Toast>
-          )}
-        </div>
+      <div className="fixed inset-x-0 bottom-20 z-20 mx-auto w-full max-w-lg bg-bg px-4 pt-3 pb-4">
+        <PanelNotice />
+        <Link
+          href={`/${menu.restaurant.slug}/admin/platos/nuevo`}
+          className={buttonClassName("primary")}
+        >
+          {t("dishes.newDish")}
+        </Link>
       </div>
     </main>
   );
 }
 
-/** Aviso del último guardado; desaparece solo. */
-function useNotice() {
-  // Un objeto nuevo en cada aviso: así el plazo vuelve a empezar aunque el texto se repita.
-  const [notice, setNotice] = useState<{ saved: boolean } | null>(null);
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), NOTICE_MS);
-    return () => clearTimeout(timer);
-  }, [notice]);
-
-  // Next conserva oculta la pantalla: al volver no debe reaparecer un aviso antiguo.
-  useLayoutEffect(() => () => setNotice(null), []);
-
-  return [notice, (saved: boolean) => setNotice({ saved })] as const;
-}
-
 /** Cambios de disponibilidad: se ven al instante y se deshacen si no se pueden guardar. */
-function useAvailability(reload: () => Promise<void>, onSave: (saved: boolean) => void) {
+function useAvailability(reload: () => Promise<void>, showNotice: (key: NoticeKey) => void) {
   /** Valores todavía sin confirmar, por id de plato; mandan sobre los de la carta leída. */
   const [pending, setPending] = useState<ReadonlyMap<string, boolean>>(new Map());
   /** Número del último cambio pedido de cada plato. */
@@ -127,12 +107,12 @@ function useAvailability(reload: () => Promise<void>, onSave: (saved: boolean) =
 
     try {
       await getMenuRepository().saveDish({ ...dish, available });
-    } catch {
+    } catch (error) {
       settle();
-      onSave(false);
+      showNotice(error instanceof StorageFullError ? "storageFull" : "saveError");
       return;
     }
-    onSave(true);
+    showNotice("saved");
     // Ya está guardado: si no se puede releer, se mantiene el valor nuevo.
     await reload().then(settle, () => {});
   }
@@ -143,11 +123,13 @@ function useAvailability(reload: () => Promise<void>, onSave: (saved: boolean) =
 function DishSection({
   category,
   dishes,
+  slug,
   locale,
   onAvailabilityChange,
 }: {
   category: Category;
   dishes: Dish[];
+  slug: string;
   locale: Locale;
   onAvailabilityChange: (dish: Dish, available: boolean) => void;
 }) {
@@ -168,6 +150,7 @@ function DishSection({
           <li key={dish.id}>
             <DishRow
               dish={dish}
+              href={`/${slug}/admin/platos/${dish.id}`}
               locale={locale}
               onAvailabilityChange={(available) => onAvailabilityChange(dish, available)}
             />

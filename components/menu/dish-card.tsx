@@ -1,7 +1,14 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
-import { ALLERGEN_ICONS, type AllergenId, type Dish, type Locale } from "@/lib/data";
+import {
+  ALLERGEN_ICONS,
+  dishImageSrc,
+  localizedText,
+  type AllergenId,
+  type Dish,
+  type Locale,
+} from "@/lib/data";
 import { formatPrice } from "@/lib/format";
 
 /** Iconos de alérgeno visibles en la tarjeta; el resto se resume en "+N". */
@@ -17,13 +24,16 @@ export function DishCard({
   locale: Locale;
   onSelect: () => void;
 }) {
+  const name = localizedText(dish.name, locale);
+  const description = localizedText(dish.description, locale);
+
   return (
     <article
       className={`relative flex items-start gap-3 rounded-xl bg-surface p-3 ${dish.available ? "" : "opacity-50"}`}
     >
       {/* Decorativa: el nombre del plato va justo al lado. */}
       <Image
-        src={dish.image}
+        src={dishImageSrc(dish)}
         alt=""
         width={96}
         height={96}
@@ -31,8 +41,8 @@ export function DishCard({
       />
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
         <DishBadge dish={dish} />
-        <h3 className="text-h2 text-text">{dish.name[locale]}</h3>
-        <p className="text-body text-text-secondary">{dish.description[locale]}</p>
+        <h3 className="text-h2 text-text">{name}</h3>
+        {description && <p className="text-body text-text-secondary">{description}</p>}
         <div className="flex min-h-6 w-full items-center justify-between gap-2">
           <p className="text-price whitespace-nowrap text-text">
             {formatPrice(dish.priceCents, locale)}
@@ -43,7 +53,7 @@ export function DishCard({
       {/* Cubre la tarjeta: así el nombre accesible es solo el del plato y el h3 sigue siendo h3. */}
       <button
         type="button"
-        aria-label={dish.name[locale]}
+        aria-label={name}
         aria-haspopup="dialog"
         onClick={onSelect}
         className="absolute inset-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
