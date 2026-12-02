@@ -2,10 +2,12 @@ import { LocalMenuRepository } from "./local-repository";
 import type { MenuRepository } from "./menu-repository";
 import { SEEDS } from "./seed";
 
-export type { MenuRepository } from "./menu-repository";
+export { StorageFullError, type MenuRepository } from "./menu-repository";
 export * from "./types";
 export { ALLERGENS, ALLERGEN_ICONS } from "./allergens";
 export type { Allergen } from "./allergens";
+export { localizedText } from "./localized";
+export { DISH_PLACEHOLDER, dishImageSrc } from "./dish-image";
 
 /** Slugs de los restaurantes conocidos; los usa `generateStaticParams` de las rutas. */
 export async function listRestaurantSlugs(): Promise<string[]> {

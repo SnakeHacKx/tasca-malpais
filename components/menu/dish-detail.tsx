@@ -2,7 +2,14 @@ import Image from "next/image";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSheetDragHandle } from "@/components/ui/bottom-sheet";
-import { ALLERGEN_ICONS, type AllergenId, type Dish, type Locale } from "@/lib/data";
+import {
+  ALLERGEN_ICONS,
+  dishImageSrc,
+  localizedText,
+  type AllergenId,
+  type Dish,
+  type Locale,
+} from "@/lib/data";
 import { formatPrice } from "@/lib/format";
 import { DishBadge } from "./dish-card";
 
@@ -21,6 +28,7 @@ export function DishDetail({
 }) {
   const t = useTranslations("menu.detail");
   const dragHandle = useSheetDragHandle();
+  const description = localizedText(dish.description, locale);
 
   return (
     <div className="flex flex-col gap-6 px-4 pb-6">
@@ -28,7 +36,7 @@ export function DishDetail({
       <div {...dragHandle} className="relative aspect-4/3 w-full overflow-hidden rounded-xl">
         {/* Decorativa: el nombre del plato va justo debajo. */}
         <Image
-          src={dish.image}
+          src={dishImageSrc(dish)}
           alt=""
           fill
           sizes="(min-width: 32rem) 30rem, calc(100vw - 2rem)"
@@ -48,13 +56,13 @@ export function DishDetail({
         <DishBadge dish={dish} />
         <div className="flex w-full items-baseline justify-between gap-3">
           <h2 id={titleId} className="text-h2 text-text">
-            {dish.name[locale]}
+            {localizedText(dish.name, locale)}
           </h2>
           <p className="text-price whitespace-nowrap text-text">
             {formatPrice(dish.priceCents, locale)}
           </p>
         </div>
-        <p className="text-body text-text-secondary">{dish.description[locale]}</p>
+        {description && <p className="text-body text-text-secondary">{description}</p>}
       </div>
       <AllergenList ids={dish.allergens} />
     </div>

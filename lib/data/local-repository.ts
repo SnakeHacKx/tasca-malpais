@@ -1,4 +1,4 @@
-import type { MenuRepository } from "./menu-repository";
+import { StorageFullError, type MenuRepository } from "./menu-repository";
 import { SEEDS } from "./seed";
 import type { Category, Dish, MenuSnapshot, Restaurant } from "./types";
 
@@ -32,6 +32,10 @@ function isSnapshot(value: unknown, slug: string): value is MenuSnapshot {
   );
 }
 
+function isQuotaExceeded(error: unknown): boolean {
+  return error instanceof DOMException && error.name === "QuotaExceededError";
+}
+
 /** Copia con las listas ordenadas por `order` (sort estable). */
 function normalize(snapshot: MenuSnapshot): MenuSnapshot {
   const copy = structuredClone(snapshot);
@@ -48,7 +52,8 @@ function upsert<T extends { id: string }>(list: T[], item: T): void {
 
 /**
  * Seed + localStorage. Lectura: memoria → localStorage → seed.
- * Sin localStorage (servidor, modo privado, cuota llena) las escrituras viven en memoria.
+ * Sin localStorage (servidor, modo privado) las escrituras viven en memoria.
+ * Con la cuota llena no se guarda nada y se lanza `StorageFullError`.
  * En fase 1 el id del restaurante coincide con su slug.
  */
 export class LocalMenuRepository implements MenuRepository {
@@ -136,8 +141,9 @@ export class LocalMenuRepository implements MenuRepository {
         this.storage.setItem(menuStorageKey(slug), JSON.stringify(payload));
         this.memory.delete(slug);
         return;
-      } catch {
-        // Cuota llena o storage bloqueado: cae a memoria.
+      } catch (error) {
+        if (isQuotaExceeded(error)) throw new StorageFullError({ cause: error });
+        // Storage bloqueado u otro fallo: cae a memoria.
       }
     }
     this.memory.set(slug, structuredClone(snapshot));
