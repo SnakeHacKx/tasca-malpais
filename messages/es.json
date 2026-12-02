@@ -24,6 +24,21 @@
       "noAllergens": "Sin alérgenos declarados",
       "close": "Cerrar"
     },
+    "filter": {
+      "button": "Alérgenos",
+      "buttonCount": "Alérgenos · {count}",
+      "buttonLabel": "Filtrar alérgenos",
+      "buttonLabelCount": "Filtrar alérgenos · {count}",
+      "title": "Ocultar platos con…",
+      "close": "Cerrar",
+      "clear": "Limpiar",
+      "apply": "Aplicar",
+      "active": "Filtro activo: {allergens}",
+      "remove": "Quitar",
+      "emptyTitle": "Ningún plato coincide con tu filtro",
+      "emptyHelp": "Prueba con otra selección de alérgenos o vuelve a la carta completa.",
+      "emptyAction": "Quitar filtro"
+    },
     "empty": "La carta aún no tiene platos",
     "language": {
       "label": "Idioma"
@@ -44,5 +59,39 @@
     "sulphites": "Sulfitos",
     "lupin": "Altramuces",
     "molluscs": "Moluscos"
+  },
+  "admin": {
+    "panel": "Panel del restaurante",
+    "login": {
+      "title": "Entrar al panel",
+      "email": "Correo",
+      "emailPlaceholder": "Tu correo electrónico",
+      "password": "Contraseña",
+      "passwordPlaceholder": "Tu contraseña",
+      "submit": "Entrar",
+      "error": "Correo o contraseña incorrectos",
+      "useDemo": "Usar cuenta de demo"
+    },
+    "nav": {
+      "label": "Secciones del panel",
+      "dishes": "Platos",
+      "categories": "Categorías",
+      "restaurant": "Restaurante",
+      "qr": "QR"
+    },
+    "dishes": {
+      "viewMenu": "Ver carta",
+      "available": "Disponible",
+      "soldOut": "Agotado",
+      "availability": "Disponibilidad de {name}",
+      "newDish": "Nuevo plato",
+      "saved": "Cambios guardados",
+      "saveError": "No se pudieron guardar los cambios"
+    },
+    "soon": {
+      "message": "Disponible pronto",
+      "qrTitle": "Código QR"
+    },
+    "logout": "Cerrar sesión"
   }
 }

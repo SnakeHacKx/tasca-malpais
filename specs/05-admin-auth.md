@@ -1,6 +1,6 @@
 # SPEC 05 — Panel: acceso y lista de platos
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02, SPEC 04
 > **Date:** 2026-11-29
 > **Objective:** Quien gestiona el restaurante entra al panel con una cuenta de demo, ve todos los platos por categoría y marca cada uno como disponible o agotado, y la carta pública lo refleja.
@@ -188,7 +188,8 @@ Textos nuevos:
 - [ ] Las pantallas y filas de la carta pública siguen funcionando como antes.
 - [ ] La lista no tiene scroll horizontal a 320 px y su último plato se ve entero por encima del botón, el aviso y la barra.
 - [ ] No hay colores hexadecimales ni tamaños de fuente sueltos en `app/` y `components/`. Ningún archivo de `app/` ni `components/` importa `local-repository.ts` ni `local-auth-repository.ts`.
-- [ ] A 390×844, login, error, lista y aviso se corresponden con A1, `11:5982`, A2 y A9, salvo el enlace de demo y el botón desactivado.
+- [ ] A 390×844, login, error, lista y aviso se corresponden con A1, `11:5982`, A2 y A9, salvo el enlace de demo, el botón desactivado y el texto de los campos, que mide 16 px.
+- [ ] En Safari de iOS, tocar los campos del login no amplía la página.
 
 ## Decisions
 
@@ -204,6 +205,7 @@ Textos nuevos:
 - **Sí:** sesión por restaurante, porque la plataforma es multi-restaurante.
 - **Sí:** tras entrar se va siempre a `platos`. **No:** recordar la pantalla pedida, que no compensa con cuatro pestañas.
 - **Sí:** las categorías vacías se muestran en el panel con contador 0, para que quien gestiona las vea. La carta las sigue ocultando.
+- **Sí:** texto de 16 px en los campos, aunque Figma usa 15, para que Safari en iOS no haga zoom al enfocarlos. **No:** bloquear el zoom en el `viewport`, que impediría ampliar a quien lo necesita.
 
 ## Risks
 
