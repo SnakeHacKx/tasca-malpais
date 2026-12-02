@@ -2,7 +2,11 @@ import { LocalMenuRepository } from "./local-repository";
 import type { MenuRepository } from "./menu-repository";
 import { SEEDS } from "./seed";
 
-export { StorageFullError, type MenuRepository } from "./menu-repository";
+export {
+  CategoryNotEmptyError,
+  StorageFullError,
+  type MenuRepository,
+} from "./menu-repository";
 export * from "./types";
 export { ALLERGENS, ALLERGEN_ICONS } from "./allergens";
 export type { Allergen } from "./allergens";

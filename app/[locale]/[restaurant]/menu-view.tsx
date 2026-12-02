@@ -19,7 +19,7 @@ import { useDishParam } from "@/components/menu/use-dish-param";
 import { useFilterSheet } from "@/components/menu/use-filter-sheet";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { isDishVisible } from "@/lib/allergen-filter";
-import type { Locale, MenuSnapshot } from "@/lib/data";
+import { localizedText, type Locale, type MenuSnapshot } from "@/lib/data";
 import { useMenu } from "@/lib/data/use-menu";
 
 /** Carta pública: pinta el menú del repositorio, empezando por el snapshot del servidor. */
@@ -76,7 +76,10 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
       {/* Con filtro, la barra sigue aunque no quede ningún plato: lleva su botón. */}
       {(sections.length > 0 || filtering) && (
         <CategoryTabs
-          items={sections.map(({ id, category }) => ({ id, label: category.name[locale] }))}
+          items={sections.map(({ id, category }) => ({
+            id,
+            label: localizedText(category.name, locale),
+          }))}
           action={
             <AllergenFilterButton count={excluded.size} onClick={filterSheet.open} />
           }

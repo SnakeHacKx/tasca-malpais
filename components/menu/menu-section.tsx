@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { Category, Dish, Locale } from "@/lib/data";
+import { localizedText, type Category, type Dish, type Locale } from "@/lib/data";
 import { DishCard } from "./dish-card";
 
 /** Contador de una categoría, p. ej. "4 platos" o "2 bebidas"; lo comparten carta y panel. */
@@ -38,7 +38,7 @@ export function MenuSection({
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id={headingId} className="font-display text-h1 text-text">
-          {category.name[locale]}
+          {localizedText(category.name, locale)}
         </h2>
         <p className="text-caption whitespace-nowrap text-text-secondary">{count}</p>
       </div>
