@@ -150,9 +150,15 @@
         "duplicate": "Ya existe una categoría con ese nombre"
       }
     },
-    "soon": {
-      "message": "Disponible pronto",
-      "qrTitle": "Código QR"
+    "qr": {
+      "title": "Código QR",
+      "intro": "Tu carta, al alcance de cada mesa.",
+      "urlLabel": "Dirección de tu carta",
+      "qrLabel": "Código QR de la carta de {name}",
+      "download": "Descargar QR (PNG)",
+      "printHint": "Imprime este código y colócalo en cada mesa.",
+      "downloadError": "No se pudo descargar el código QR",
+      "localWarning": "Estás en localhost: este código no abrirá la carta desde otro dispositivo. Define NEXT_PUBLIC_SITE_URL con la dirección pública."
     },
     "restaurant": {
       "logo": "Logo del restaurante",

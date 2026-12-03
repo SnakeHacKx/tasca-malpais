@@ -150,9 +150,15 @@
         "duplicate": "A category with that name already exists"
       }
     },
-    "soon": {
-      "message": "Coming soon",
-      "qrTitle": "QR code"
+    "qr": {
+      "title": "QR code",
+      "intro": "Your menu, within reach of every table.",
+      "urlLabel": "Your menu's address",
+      "qrLabel": "QR code for {name}'s menu",
+      "download": "Download QR (PNG)",
+      "printHint": "Print this code and place it on every table.",
+      "downloadError": "The QR code could not be downloaded",
+      "localWarning": "You are on localhost: this code won't open the menu from another device. Set NEXT_PUBLIC_SITE_URL to the public address."
     },
     "restaurant": {
       "logo": "Restaurant logo",
