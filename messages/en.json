@@ -88,7 +88,8 @@
       "saved": "Changes saved",
       "saveError": "Changes could not be saved",
       "deleted": "Dish deleted",
-      "storageFull": "There is no space left to save. Try another photo or delete a dish."
+      "storageFull": "There is no space left to save. Try another photo or delete a dish.",
+      "categoryDeleted": "Category deleted"
     },
     "form": {
       "newTitle": "New dish",
@@ -125,7 +126,29 @@
       "discardTitle": "Discard changes?",
       "discardMessage": "Your unsaved changes will be lost.",
       "keepEditing": "Keep editing",
-      "discard": "Discard"
+      "discard": "Discard",
+      "notEmptyTitle": "{name} cannot be deleted",
+      "notEmptyMessage": "It has {count, plural, one {# dish} other {# dishes}}. Move them to another category or delete them first.",
+      "understood": "Got it"
+    },
+    "categories": {
+      "intro": "Organise the sections of your menu.",
+      "empty": "There are no categories yet.",
+      "new": "New category",
+      "move": "Move {name}",
+      "moveHelp": "Drag, or use the up and down arrow keys.",
+      "moved": "{name}: position {position} of {total}",
+      "edit": "Edit {name}",
+      "newTitle": "New category",
+      "editTitle": "Edit category",
+      "nameEs": "Name in Spanish",
+      "nameEn": "Name in English",
+      "close": "Close",
+      "delete": "Delete category",
+      "errors": {
+        "required": "Enter the name in Spanish",
+        "duplicate": "A category with that name already exists"
+      }
     },
     "soon": {
       "message": "Coming soon",

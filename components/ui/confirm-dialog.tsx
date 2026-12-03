@@ -28,10 +28,11 @@ export function ConfirmDialog({
   title: string;
   message: string;
   cancelLabel: string;
-  confirmLabel: string;
+  confirmLabel?: string;
   /** También con Esc o al tocar el fondo. */
   onCancel: () => void;
-  onConfirm: () => void;
+  /** Sin ella, el diálogo solo informa y tiene un único botón, el de cancelar. */
+  onConfirm?: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   // Un gesto que empieza dentro del panel y acaba en el fondo no lo cierra.
@@ -87,9 +88,11 @@ export function ConfirmDialog({
           <Button variant="secondary" large onClick={onCancel} className="min-w-0 flex-1">
             {cancelLabel}
           </Button>
-          <Button variant="danger" large onClick={onConfirm} className="min-w-0 flex-1">
-            {confirmLabel}
-          </Button>
+          {onConfirm && (
+            <Button variant="danger" large onClick={onConfirm} className="min-w-0 flex-1">
+              {confirmLabel}
+            </Button>
+          )}
         </div>
       </div>
     </dialog>

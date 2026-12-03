@@ -25,6 +25,7 @@ const NOTICE_MS = 3000;
 const NOTICE_TONES = {
   saved: "success",
   deleted: "success",
+  categoryDeleted: "success",
   saveError: "error",
   storageFull: "error",
 } as const;

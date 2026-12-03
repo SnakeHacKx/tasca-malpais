@@ -6,6 +6,7 @@ import {
   type Locale,
   type MenuSnapshot,
 } from "./data";
+import { randomId } from "./random-id";
 
 /** Contenido del formulario de un plato. */
 export interface DishDraft {
@@ -98,7 +99,7 @@ export function draftToDish(draft: DishDraft, menu: MenuSnapshot, previous?: Dis
   if (priceCents === null) throw new Error("Invalid dish draft");
 
   return {
-    id: previous?.id ?? newDishId(),
+    id: previous?.id ?? randomId("dish"),
     restaurantId: menu.restaurant.id,
     categoryId: draft.categoryId,
     name: { es: draft.nameEs.trim(), en: draft.nameEn.trim() },
@@ -113,12 +114,6 @@ export function draftToDish(draft: DishDraft, menu: MenuSnapshot, previous?: Dis
         ? previous.order
         : lastOrder(menu.dishes, draft.categoryId) + 1,
   };
-}
-
-/** Sin `crypto.randomUUID`, que no existe al probar por `http` desde el móvil. */
-function newDishId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(4));
-  return `dish-${Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
 
 /** Los que ya estaban conservan su orden; los nuevos van al final, en el del catálogo. */

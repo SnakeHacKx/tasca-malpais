@@ -8,6 +8,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import {
   getMenuRepository,
+  localizedText,
   StorageFullError,
   type Category,
   type Dish,
@@ -141,7 +142,7 @@ function DishSection({
     <section aria-labelledby={headingId} className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between gap-3">
         <h2 id={headingId} className="text-body font-semibold text-text">
-          {category.name[locale]}
+          {localizedText(category.name, locale)}
         </h2>
         <p className="text-small font-normal whitespace-nowrap text-text-secondary">{count}</p>
       </div>

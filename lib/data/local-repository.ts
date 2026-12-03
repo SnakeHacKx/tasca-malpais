@@ -1,4 +1,8 @@
-import { StorageFullError, type MenuRepository } from "./menu-repository";
+import {
+  CategoryNotEmptyError,
+  StorageFullError,
+  type MenuRepository,
+} from "./menu-repository";
 import { SEEDS } from "./seed";
 import type { Category, Dish, MenuSnapshot, Restaurant } from "./types";
 
@@ -84,9 +88,22 @@ export class LocalMenuRepository implements MenuRepository {
 
   async deleteCategory(restaurantId: string, id: string): Promise<void> {
     const snapshot = this.require(restaurantId);
+    // Sin platos huérfanos ni borrados en cascada.
+    if (snapshot.dishes.some((d) => d.categoryId === id)) throw new CategoryNotEmptyError();
     snapshot.categories = snapshot.categories.filter((c) => c.id !== id);
-    // Sin platos huérfanos: se borran con su categoría.
-    snapshot.dishes = snapshot.dishes.filter((d) => d.categoryId !== id);
+    this.write(restaurantId, snapshot);
+  }
+
+  async reorderCategories(restaurantId: string, orderedIds: string[]): Promise<void> {
+    const snapshot = this.require(restaurantId);
+    const positions = new Map(orderedIds.map((id, index) => [id, index]));
+    // Mismo número, sin ids repetidos y todos presentes.
+    const matches =
+      orderedIds.length === snapshot.categories.length &&
+      positions.size === orderedIds.length &&
+      snapshot.categories.every((c) => positions.has(c.id));
+    if (!matches) throw new Error(`Categories do not match: ${restaurantId}`);
+    for (const category of snapshot.categories) category.order = positions.get(category.id)!;
     this.write(restaurantId, snapshot);
   }
 

@@ -88,7 +88,8 @@
       "saved": "Cambios guardados",
       "saveError": "No se pudieron guardar los cambios",
       "deleted": "Plato borrado",
-      "storageFull": "No queda espacio para guardar. Prueba con otra foto o borra algún plato."
+      "storageFull": "No queda espacio para guardar. Prueba con otra foto o borra algún plato.",
+      "categoryDeleted": "Categoría borrada"
     },
     "form": {
       "newTitle": "Nuevo plato",
@@ -125,7 +126,29 @@
       "discardTitle": "¿Descartar los cambios?",
       "discardMessage": "Se perderán los cambios sin guardar.",
       "keepEditing": "Seguir editando",
-      "discard": "Descartar"
+      "discard": "Descartar",
+      "notEmptyTitle": "No se puede borrar {name}",
+      "notEmptyMessage": "Tiene {count, plural, one {# plato} other {# platos}}. Muévelos a otra categoría o bórralos antes.",
+      "understood": "Entendido"
+    },
+    "categories": {
+      "intro": "Organiza las secciones de tu carta.",
+      "empty": "Aún no hay categorías.",
+      "new": "Nueva categoría",
+      "move": "Mover {name}",
+      "moveHelp": "Arrastra, o usa las flechas arriba y abajo.",
+      "moved": "{name}: posición {position} de {total}",
+      "edit": "Editar {name}",
+      "newTitle": "Nueva categoría",
+      "editTitle": "Editar categoría",
+      "nameEs": "Nombre en español",
+      "nameEn": "Nombre en inglés",
+      "close": "Cerrar",
+      "delete": "Borrar categoría",
+      "errors": {
+        "required": "Escribe el nombre en español",
+        "duplicate": "Ya existe una categoría con ese nombre"
+      }
     },
     "soon": {
       "message": "Disponible pronto",
