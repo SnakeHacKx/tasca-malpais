@@ -1,6 +1,6 @@
 # SPEC 08 — Panel: datos del restaurante
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02, SPEC 05, SPEC 06
 > **Date:** 2026-12-03
 > **Objective:** Quien gestiona el restaurante edita su logo, portada, textos, contacto y horario desde el panel, y la carta pública lo refleja.

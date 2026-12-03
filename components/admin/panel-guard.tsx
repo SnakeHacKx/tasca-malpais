@@ -15,7 +15,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Toast } from "@/components/ui/toast";
-import { useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { getAuthRepository } from "@/lib/auth";
 import { useSession } from "@/lib/auth/use-session";
 import { BottomNav, type GuardNavigation } from "./bottom-nav";
@@ -41,7 +41,7 @@ interface NoticeApi {
 
 interface LeaveGuardApi {
   /** Registra que hay cambios sin guardar; devuelve la función que lo retira. */
-  holdChanges: () => () => void;
+  holdChanges: (onDiscard?: () => void) => () => void;
   guardNavigation: GuardNavigation;
 }
 
@@ -148,14 +148,18 @@ export function PanelNotice() {
 /** Salir de una pantalla con cambios sin guardar, desde un enlace, pide confirmación. */
 function useLeaveGuardState() {
   const router = useRouter();
+  const pathname = usePathname();
   const unsavedRef = useRef(false);
+  const discardRef = useRef<(() => void) | undefined>(undefined);
   /** Destino que espera confirmación. */
   const [pending, setPending] = useState<{ href: string; replace: boolean } | null>(null);
 
-  const holdChanges = useCallback(() => {
+  const holdChanges = useCallback((onDiscard?: () => void) => {
     unsavedRef.current = true;
+    discardRef.current = onDiscard;
     return () => {
       unsavedRef.current = false;
+      discardRef.current = undefined;
       // Si la pantalla se va por otro camino, como el botón Atrás, ya no hay qué preguntar.
       setPending(null);
     };
@@ -179,7 +183,9 @@ function useLeaveGuardState() {
   function confirmLeave() {
     if (!pending) return;
     setPending(null);
-    if (pending.replace) router.replace(pending.href);
+    // La pestaña de la pantalla actual no lleva a otro sitio: hay que descartar aquí.
+    if (pending.href === pathname) discardRef.current?.();
+    else if (pending.replace) router.replace(pending.href);
     else router.push(pending.href);
   }
 
@@ -188,17 +194,18 @@ function useLeaveGuardState() {
 
 /**
  * Mientras `unsaved` sea `true`, los enlaces con `guardNavigation` preguntan antes de
- * salir. Solo se puede usar dentro de `PanelGuard`.
+ * salir. `onDiscard`, que debe ser estable, descarta los cambios cuando el destino es la
+ * propia pantalla. Solo se puede usar dentro de `PanelGuard`.
  */
-export function useLeaveGuard(unsaved = false): GuardNavigation {
+export function useLeaveGuard(unsaved = false, onDiscard?: () => void): GuardNavigation {
   const guard = use(LeaveGuardContext);
   if (!guard) throw new Error("useLeaveGuard must be used inside PanelGuard");
   const { holdChanges, guardNavigation } = guard;
 
   // Efecto de maquetación: se retira en cuanto Next oculta la pantalla.
   useLayoutEffect(() => {
-    if (unsaved) return holdChanges();
-  }, [unsaved, holdChanges]);
+    if (unsaved) return holdChanges(onDiscard);
+  }, [unsaved, holdChanges, onDiscard]);
 
   return guardNavigation;
 }

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
@@ -15,6 +22,7 @@ import { useMenu } from "@/lib/data/use-menu";
 import {
   draftFromRestaurant,
   draftToRestaurant,
+  isSameRestaurantDraft,
   keepClosedHours,
   validateRestaurantDraft,
   type DayDraft,
@@ -25,7 +33,7 @@ import { CoverPicker } from "./cover-picker";
 import { ErrorSummary } from "./error-summary";
 import { LogoPicker } from "./logo-picker";
 import { OpeningHoursEditor } from "./opening-hours-editor";
-import { LogoutButton, PanelNotice, usePanelNotice } from "./panel-guard";
+import { LogoutButton, PanelNotice, useLeaveGuard, usePanelNotice } from "./panel-guard";
 
 type ImageKey = "logo" | "coverImage";
 /** Claves del borrador que se escriben como texto. */
@@ -36,6 +44,23 @@ const errorKey = (error: RestaurantDraftError) =>
 
 /** Pantalla de datos del restaurante (Figma A7 11:6642). */
 export function RestaurantForm({ initial }: { initial: MenuSnapshot }) {
+  const [visit, setVisit] = useState(0);
+  const restart = useCallback(() => setVisit((current) => current + 1), []);
+
+  // Next conserva oculta la pantalla: se reinicia al ocultarse para que cada visita
+  // parta de lo guardado.
+  useLayoutEffect(() => restart, [restart]);
+
+  return <RestaurantScreen key={visit} initial={initial} onDiscard={restart} />;
+}
+
+function RestaurantScreen({
+  initial,
+  onDiscard,
+}: {
+  initial: MenuSnapshot;
+  onDiscard: () => void;
+}) {
   const { menu, ready } = useMenu(initial);
   const { dismissNotice } = usePanelNotice();
   const t = useTranslations("admin.nav");
@@ -50,16 +75,24 @@ export function RestaurantForm({ initial }: { initial: MenuSnapshot }) {
         <h1 className="font-display text-h1 text-text">{t("restaurant")}</h1>
       </header>
       {/* Hasta leer el repositorio no se pinta: se partiría de los datos del seed. */}
-      {ready && <RestaurantFields restaurant={menu.restaurant} />}
+      {ready && <RestaurantFields restaurant={menu.restaurant} onDiscard={onDiscard} />}
     </main>
   );
 }
 
-function RestaurantFields({ restaurant }: { restaurant: Restaurant }) {
+function RestaurantFields({
+  restaurant,
+  onDiscard,
+}: {
+  restaurant: Restaurant;
+  onDiscard: () => void;
+}) {
   const { showNotice } = usePanelNotice();
   const t = useTranslations("admin.restaurant");
   const tForm = useTranslations("admin.form");
-  const [draft, setDraft] = useState(() => draftFromRestaurant(restaurant));
+  /** Lo guardado: al abrir la pantalla y tras cada guardado. */
+  const [savedDraft, setSavedDraft] = useState(() => draftFromRestaurant(restaurant));
+  const [draft, setDraft] = useState(savedDraft);
   /** Errores del último intento de guardar. */
   const [flagged, setFlagged] = useState<string[]>([]);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -70,6 +103,8 @@ function RestaurantFields({ restaurant }: { restaurant: Restaurant }) {
     coverImage: false,
   });
   const busy = processing.logo || processing.coverImage;
+  // Una imagen a medio procesar también se perdería.
+  useLeaveGuard(busy || !isSameRestaurantDraft(draft, savedDraft), onDiscard);
   /** Cuenta los intentos fallidos, para llevar al resumen en cada uno. */
   const [attempt, setAttempt] = useState(0);
 
@@ -137,7 +172,9 @@ function RestaurantFields({ restaurant }: { restaurant: Restaurant }) {
     try {
       await getMenuRepository().saveRestaurant(saved);
       // Los campos muestran lo guardado: sin espacios sobrantes y con el número normalizado.
-      setDraft((current) => keepClosedHours(draftFromRestaurant(saved), current));
+      const next = draftFromRestaurant(saved);
+      setSavedDraft(next);
+      setDraft((current) => keepClosedHours(next, current));
       showNotice("saved");
     } catch (error) {
       // Se conserva lo escrito.
