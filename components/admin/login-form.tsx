@@ -32,7 +32,7 @@ export function LoginForm({ initial }: { initial: MenuSnapshot }) {
           monogram={restaurant.monogram}
           logo={restaurant.logo}
           className="size-20"
-          large
+          mountainWidth={40}
         />
         <p className="text-identity text-text">{restaurant.name}</p>
         <p className="text-small font-normal text-text-secondary uppercase">{t("panel")}</p>

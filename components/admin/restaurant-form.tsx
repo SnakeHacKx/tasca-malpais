@@ -18,11 +18,14 @@ import {
   type RestaurantDraft,
   type RestaurantDraftError,
 } from "@/lib/restaurant-draft";
+import { CoverPicker } from "./cover-picker";
 import { ErrorSummary } from "./error-summary";
+import { LogoPicker } from "./logo-picker";
 import { LogoutButton, PanelNotice, usePanelNotice } from "./panel-guard";
 
+type ImageKey = "logo" | "coverImage";
 /** Claves del borrador que se escriben como texto. */
-type TextKey = Exclude<keyof RestaurantDraft, "hours">;
+type TextKey = Exclude<keyof RestaurantDraft, ImageKey | "hours">;
 
 const errorKey = (error: RestaurantDraftError) =>
   error.field === "hours" ? `hours.${error.day}` : error.field;
@@ -57,6 +60,12 @@ function RestaurantFields({ restaurant }: { restaurant: Restaurant }) {
   const [flagged, setFlagged] = useState<string[]>([]);
   const summaryRef = useRef<HTMLDivElement>(null);
   const savingRef = useRef(false);
+  /** Imágenes a medio procesar: no se puede guardar, iría la anterior. */
+  const [processing, setProcessing] = useState<Record<ImageKey, boolean>>({
+    logo: false,
+    coverImage: false,
+  });
+  const busy = processing.logo || processing.coverImage;
   /** Cuenta los intentos fallidos, para llevar al resumen en cada uno. */
   const [attempt, setAttempt] = useState(0);
 
@@ -93,9 +102,16 @@ function RestaurantFields({ restaurant }: { restaurant: Restaurant }) {
     };
   };
 
+  /** Propiedades comunes de un selector de imagen ligado al borrador. */
+  const picker = (key: ImageKey) => ({
+    value: draft[key],
+    onChange: (image: string) => setDraft((current) => ({ ...current, [key]: image })),
+    onBusyChange: (value: boolean) => setProcessing((current) => ({ ...current, [key]: value })),
+  });
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (savingRef.current) return;
+    if (savingRef.current || busy) return;
     setFlagged(invalid.map(errorKey));
     if (invalid.length > 0) {
       setAttempt((current) => current + 1);
@@ -124,6 +140,8 @@ function RestaurantFields({ restaurant }: { restaurant: Restaurant }) {
         ref={summaryRef}
         errors={errors.map((error) => ({ key: errorKey(error), message: message(error) }))}
       />
+      <LogoPicker {...picker("logo")} monogram={restaurant.monogram} />
+      <CoverPicker {...picker("coverImage")} />
       <TextField {...field("name", t("name"))} autoComplete="off" aria-required />
       <TextField {...field("typeEs", t("typeEs"))} lang="es" autoComplete="off" />
       <TextField {...field("typeEn", t("typeEn"))} lang="en" autoComplete="off" />
@@ -150,7 +168,9 @@ function RestaurantFields({ restaurant }: { restaurant: Restaurant }) {
       {/* Acción fija (Figma 11:6684), justo encima de la barra inferior. */}
       <div className="fixed inset-x-0 bottom-20 z-20 mx-auto w-full max-w-lg border-t border-border bg-bg px-4 py-2">
         <PanelNotice />
-        <Button type="submit">{tForm("save")}</Button>
+        <Button type="submit" disabled={busy}>
+          {tForm("save")}
+        </Button>
       </div>
     </form>
   );
