@@ -31,7 +31,7 @@ import {
   type DishDraftField,
 } from "@/lib/dish-draft";
 import { ErrorSummary } from "./error-summary";
-import { PanelNotice, useLeaveGuard, usePanelNotice } from "./panel-guard";
+import { PanelActionBar, useLeaveGuard, usePanelNotice } from "./panel-guard";
 import { PhotoPicker } from "./photo-picker";
 
 type Props = { initial: MenuSnapshot; dishId?: string };
@@ -121,7 +121,8 @@ function DishFields({
   /** Mientras se procesa una foto no se puede guardar: iría la anterior. */
   const [processingPhoto, setProcessingPhoto] = useState(false);
   // Una foto a medio procesar también se perdería.
-  useLeaveGuard(processingPhoto || !isSameDraft(draft, initialDraft));
+  const unsaved = processingPhoto || !isSameDraft(draft, initialDraft);
+  useLeaveGuard(unsaved);
   /** Cuenta los intentos fallidos, para llevar al resumen en cada uno. */
   const [attempt, setAttempt] = useState(0);
 
@@ -187,12 +188,9 @@ function DishFields({
 
   return (
     // `noValidate`: los errores se muestran con el diseño del panel.
-    // El margen inferior deja el último campo por encima de las acciones y del aviso.
-    <form
-      noValidate
-      onSubmit={handleSubmit}
-      className={`flex flex-col gap-5 px-4 pt-2 ${dish ? "pb-46" : "pb-37"}`}
-    >
+    // El margen inferior, haya o no acción fija, deja el final del formulario por encima de
+    // ella y del aviso: así nada salta cuando aparece.
+    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 px-4 pt-2 pb-37">
       <ErrorSummary
         ref={summaryRef}
         errors={errors.map((field) => ({ key: field, message: t(`errors.${field}`) }))}
@@ -281,24 +279,22 @@ function DishFields({
           onChange={(event) => update("recommended", event.target.checked)}
         />
       </div>
-      {/* Acciones fijas (Figma 11:6267), justo encima de la barra inferior. */}
-      <div className="fixed inset-x-0 bottom-20 z-20 mx-auto flex w-full max-w-lg flex-col gap-1 border-t border-border bg-bg px-4 py-2">
-        <PanelNotice />
+      {dish && (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setConfirmingDelete(true)}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg text-body font-medium text-primary focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <Trash2 aria-hidden="true" size={18} strokeWidth={1.6} absoluteStrokeWidth />
+          {t("delete")}
+        </button>
+      )}
+      <PanelActionBar visible={unsaved}>
         <Button type="submit" disabled={processingPhoto}>
           {t("save")}
         </Button>
-        {dish && (
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => setConfirmingDelete(true)}
-            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg text-body font-medium text-primary focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            <Trash2 aria-hidden="true" size={18} strokeWidth={1.6} absoluteStrokeWidth />
-            {t("delete")}
-          </button>
-        )}
-      </div>
+      </PanelActionBar>
       {dish && (
         <ConfirmDialog
           open={confirmingDelete}

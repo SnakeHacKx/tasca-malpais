@@ -33,7 +33,7 @@ import { CoverPicker } from "./cover-picker";
 import { ErrorSummary } from "./error-summary";
 import { LogoPicker } from "./logo-picker";
 import { OpeningHoursEditor } from "./opening-hours-editor";
-import { LogoutButton, PanelNotice, useLeaveGuard, usePanelNotice } from "./panel-guard";
+import { LogoutButton, PanelActionBar, useLeaveGuard, usePanelNotice } from "./panel-guard";
 
 type ImageKey = "logo" | "coverImage";
 /** Claves del borrador que se escriben como texto. */
@@ -64,6 +64,9 @@ function RestaurantScreen({
   const { menu, ready } = useMenu(initial);
   const { dismissNotice } = usePanelNotice();
   const t = useTranslations("admin.nav");
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  // Al guardar desaparece el botón pulsado: el foco pasa al título para no perderse.
+  const focusTitle = useCallback(() => titleRef.current?.focus({ preventScroll: true }), []);
 
   // Los avisos anteriores no pertenecen a esta pantalla.
   useLayoutEffect(() => dismissNotice(), [dismissNotice]);
@@ -72,10 +75,18 @@ function RestaurantScreen({
     <main>
       {/* Cabecera (Figma 11:6643); no se desplaza con el formulario. */}
       <header className="sticky top-0 z-10 flex h-22 items-center bg-bg px-4 pt-4">
-        <h1 className="font-display text-h1 text-text">{t("restaurant")}</h1>
+        <h1
+          ref={titleRef}
+          tabIndex={-1}
+          className="rounded-lg font-display text-h1 text-text focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          {t("restaurant")}
+        </h1>
       </header>
       {/* Hasta leer el repositorio no se pinta: se partiría de los datos del seed. */}
-      {ready && <RestaurantFields restaurant={menu.restaurant} onDiscard={onDiscard} />}
+      {ready && (
+        <RestaurantFields restaurant={menu.restaurant} onDiscard={onDiscard} onSaved={focusTitle} />
+      )}
     </main>
   );
 }
@@ -83,9 +94,11 @@ function RestaurantScreen({
 function RestaurantFields({
   restaurant,
   onDiscard,
+  onSaved,
 }: {
   restaurant: Restaurant;
   onDiscard: () => void;
+  onSaved: () => void;
 }) {
   const { showNotice } = usePanelNotice();
   const t = useTranslations("admin.restaurant");
@@ -104,7 +117,8 @@ function RestaurantFields({
   });
   const busy = processing.logo || processing.coverImage;
   // Una imagen a medio procesar también se perdería.
-  useLeaveGuard(busy || !isSameRestaurantDraft(draft, savedDraft), onDiscard);
+  const unsaved = busy || !isSameRestaurantDraft(draft, savedDraft);
+  useLeaveGuard(unsaved, onDiscard);
   /** Cuenta los intentos fallidos, para llevar al resumen en cada uno. */
   const [attempt, setAttempt] = useState(0);
 
@@ -176,6 +190,7 @@ function RestaurantFields({
       setSavedDraft(next);
       setDraft((current) => keepClosedHours(next, current));
       showNotice("saved");
+      onSaved();
     } catch (error) {
       // Se conserva lo escrito.
       showNotice(error instanceof StorageFullError ? "storageFull" : "saveError");
@@ -186,7 +201,8 @@ function RestaurantFields({
 
   return (
     // `noValidate`: los errores se muestran con el diseño del panel.
-    // El margen inferior deja el final de la pantalla por encima de la acción y del aviso.
+    // El margen inferior, haya o no acción fija, deja el final de la pantalla por encima de
+    // ella y del aviso: así nada salta cuando aparece.
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 px-4 pt-2 pb-37">
       <ErrorSummary
         ref={summaryRef}
@@ -218,13 +234,11 @@ function RestaurantFields({
       <div className="pt-3">
         <LogoutButton />
       </div>
-      {/* Acción fija (Figma 11:6684), justo encima de la barra inferior. */}
-      <div className="fixed inset-x-0 bottom-20 z-20 mx-auto w-full max-w-lg border-t border-border bg-bg px-4 py-2">
-        <PanelNotice />
+      <PanelActionBar visible={unsaved}>
         <Button type="submit" disabled={busy}>
           {tForm("save")}
         </Button>
-      </div>
+      </PanelActionBar>
     </form>
   );
 }

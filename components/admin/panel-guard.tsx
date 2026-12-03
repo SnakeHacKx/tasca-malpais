@@ -165,6 +165,26 @@ export function PanelNotice() {
   );
 }
 
+/**
+ * Acción fija de un formulario (Figma 11:6267 y 11:6684), justo encima de la barra
+ * inferior. Solo existe mientras `visible`; el aviso flota encima de ella o, sin ella,
+ * sobre la barra inferior.
+ */
+export function PanelActionBar({ visible, children }: { visible: boolean; children: ReactNode }) {
+  return (
+    <div
+      className={`fixed inset-x-0 z-20 mx-auto w-full max-w-lg ${visible ? "bottom-20" : "bottom-23"}`}
+    >
+      <PanelNotice />
+      {visible && (
+        <div className="border-t border-border bg-bg px-4 py-2 transition-[opacity,translate] duration-200 motion-reduce:transition-none starting:translate-y-4 starting:opacity-0">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Salir de una pantalla con cambios sin guardar, desde un enlace, pide confirmación. */
 function useLeaveGuardState() {
   const router = useRouter();
