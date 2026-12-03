@@ -1,13 +1,15 @@
 import Image from "next/image";
 import { Mountain } from "lucide-react";
 
-/** Sello del restaurante: montaña e iniciales (Figma 8:5118; a 80 px, 11:5961). */
+/** Sello del restaurante: su logo o, si no tiene, montaña e iniciales (Figma 8:5118; a 80 px, 11:5961). */
 export function RestaurantSeal({
   monogram,
+  logo,
   className,
   large = false,
 }: {
   monogram: string;
+  logo?: string;
   /** Tamaño del círculo. */
   className: string;
   /** Montaña del sello de 80 px del login, más ancha que el icono pequeño. */
@@ -16,14 +18,29 @@ export function RestaurantSeal({
   return (
     <div
       aria-hidden="true"
-      className={`flex shrink-0 flex-col items-center justify-center rounded-full border border-border bg-bg ${large ? "gap-0.5" : ""} ${className}`}
+      // El logo va sobre blanco, para que no se note el fondo de un logo sin transparencia.
+      className={`flex shrink-0 flex-col items-center justify-center rounded-full border border-border ${logo ? "bg-surface" : "bg-bg"} ${large ? "gap-0.5" : ""} ${className}`}
     >
-      {large ? (
-        <Image src="/icons/brand/mountain.svg" alt="" width={40} height={33.6} loading="eager" />
+      {logo ? (
+        // Al 70 %, la caja cabe en el círculo: el logo se ve entero sea cual sea su forma.
+        <Image
+          src={logo}
+          alt=""
+          width={80}
+          height={80}
+          loading="eager"
+          className="size-[70%] object-contain"
+        />
       ) : (
-        <Mountain className="size-6 text-primary" />
+        <>
+          {large ? (
+            <Image src="/icons/brand/mountain.svg" alt="" width={40} height={33.6} loading="eager" />
+          ) : (
+            <Mountain className="size-6 text-primary" />
+          )}
+          <span className="text-monogram text-text">{monogram}</span>
+        </>
       )}
-      <span className="text-monogram text-text">{monogram}</span>
     </div>
   );
 }
