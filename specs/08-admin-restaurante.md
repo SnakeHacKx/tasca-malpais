@@ -156,7 +156,7 @@ Convenciones:
 - Si un día guardado tuviera varias franjas, el formulario muestra la primera y al guardar queda solo esa.
 - Un día que se desmarca de "Cerrado" aparece con las horas vacías, salvo que ya se hubieran escrito en esta visita.
 - `id`, `slug`, `monogram` y `timezone` se conservan.
-- Un restaurante guardado sin `logo` sigue siendo válido: no hace falta migrar.
+- Un restaurante guardado sin `logo` sigue siendo válido. Al leerlo toma el `logo` del seed, si el seed tiene uno, porque el logo no se puede quitar. El resto de lo guardado no cambia.
 - La pantalla no se pinta hasta que `useMenu` devuelve `ready`.
 
 Archivos de UI:
@@ -247,7 +247,8 @@ Vienen de A7 las etiquetas y botones de logo, portada, nombre, dirección, horar
 - [ ] Un PNG de 1024×1024 con transparencia se guarda como PNG de 512×512 que la conserva.
 - [ ] El logo subido se ve en la portada, la cabecera compacta, el login y A7, tras recargar.
 - [ ] Un logo apaisado se ve entero dentro del círculo, sin deformarse.
-- [ ] Sin logo, las cuatro ubicaciones muestran el sello como antes.
+- [ ] Sin logo guardado ni en el seed, las cuatro ubicaciones muestran el sello como antes.
+- [ ] Con datos guardados antes de que el seed tuviera logo, se ve el logo del seed y se conservan los demás cambios.
 - [ ] Una portada de 4000×3000 se guarda como JPEG de 1600×1200 y se ve en la carta.
 - [ ] Un PDF o una imagen corrupta, como logo o portada, muestra "Usa una imagen JPG, PNG o WebP." y conserva la anterior.
 - [ ] El horario muestra los 7 días de lunes a domingo con 12:30 y 23:00.
@@ -291,7 +292,8 @@ Vienen de A7 las etiquetas y botones de logo, portada, nombre, dirección, horar
 |---|---|
 | La portada y el logo compiten por el espacio con las fotos de los platos | Tamaños acotados y aviso de falta de espacio. Supabase Storage en fase 2. |
 | Un PNG fotográfico de 512 px pesa más que un JPEG | El lado queda acotado a 512 px. |
-| Un navegador con datos guardados no ve los cambios posteriores del seed | Se acepta: lo guardado manda. Para ver el seed se borra `localStorage`. |
+| Un navegador con datos guardados no ve los cambios posteriores del seed | Se acepta: lo guardado manda, salvo el logo que falta. Para ver el resto del seed se borra `localStorage`. |
+| Al recargar se ve un instante el seed antes de lo guardado, también el logo | Se acepta: es el comportamiento de `useMenu` desde la spec 01. |
 | Un logo con texto pequeño no se lee en el círculo de 44 px | Se recomienda un símbolo simple. El nombre ya aparece al lado. |
 | El selector de hora cambia de aspecto entre navegadores | El valor es siempre "HH:mm". Hay un criterio en iPhone. |
 | Con el teclado abierto en iOS, las barras fijas tapan el campo | El mismo margen de desplazamiento de la spec 06. |

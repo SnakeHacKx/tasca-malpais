@@ -100,7 +100,7 @@ A tener en cuenta:
 
 - Los datos iniciales están en `lib/data/seed/tasca-malpais.json` y las imágenes en `public/seed/tasca-malpais/`.
 - Los cambios del panel se guardan en el navegador donde se hacen. **No se comparten entre el computador y el celular**, ni entre `localhost` y la IP.
-- Cuando un navegador ya tiene cambios guardados, deja de ver las modificaciones del seed. Para volver al seed, borra los datos del sitio (`localStorage`).
+- Cuando un navegador ya tiene cambios guardados, deja de ver las modificaciones del seed (salvo un logo nuevo, si no se había elegido otro). Para volver al seed, borra los datos del sitio (`localStorage`).
 
 ## Estructura
 
