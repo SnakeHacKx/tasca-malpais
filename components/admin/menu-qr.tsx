@@ -1,7 +1,5 @@
 import { RestaurantSeal } from "@/components/menu/restaurant-seal";
-
-/** Módulos de margen blanco que necesitan los lectores alrededor del código. */
-const QUIET_ZONE = 4;
+import { QUIET_ZONE } from "@/lib/qr/qr-matrix";
 
 /** Código QR de la carta con el sello del restaurante en el centro (Figma 11:6707). */
 export function MenuQr({

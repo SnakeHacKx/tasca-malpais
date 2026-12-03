@@ -1,6 +1,6 @@
 # SPEC 09 — Panel: código QR
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 05, SPEC 08
 > **Date:** 2026-12-03
 > **Objective:** Quien gestiona el restaurante ve en el panel el código QR de su carta y lo descarga en PNG para imprimirlo.

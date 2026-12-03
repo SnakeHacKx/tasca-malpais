@@ -22,16 +22,17 @@ import { BottomNav, type GuardNavigation } from "./bottom-nav";
 
 const NOTICE_MS = 3000;
 
-const NOTICE_TONES = {
-  saved: "success",
-  deleted: "success",
-  categoryDeleted: "success",
-  saveError: "error",
-  storageFull: "error",
+/** Tono y texto, dentro de `admin`, de cada aviso. */
+const NOTICES = {
+  saved: { tone: "success", message: "dishes.saved" },
+  deleted: { tone: "success", message: "dishes.deleted" },
+  categoryDeleted: { tone: "success", message: "dishes.categoryDeleted" },
+  saveError: { tone: "error", message: "dishes.saveError" },
+  storageFull: { tone: "error", message: "dishes.storageFull" },
+  qrDownloadError: { tone: "error", message: "qr.downloadError" },
 } as const;
 
-/** Clave del texto del aviso, en `admin.dishes`. */
-export type NoticeKey = keyof typeof NOTICE_TONES;
+export type NoticeKey = keyof typeof NOTICES;
 
 interface NoticeApi {
   notice: { key: NoticeKey } | null;
@@ -136,11 +137,11 @@ export function usePanelNotice(): NoticeApi {
  */
 export function PanelNotice() {
   const { notice } = usePanelNotice();
-  const t = useTranslations("admin.dishes");
+  const t = useTranslations("admin");
 
   return (
     <div role="status" className="pointer-events-none absolute inset-x-0 bottom-full px-4">
-      {notice && <Toast tone={NOTICE_TONES[notice.key]}>{t(notice.key)}</Toast>}
+      {notice && <Toast tone={NOTICES[notice.key].tone}>{t(NOTICES[notice.key].message)}</Toast>}
     </div>
   );
 }
