@@ -154,6 +154,43 @@
       "message": "Disponible pronto",
       "qrTitle": "Código QR"
     },
+    "restaurant": {
+      "logo": "Logo del restaurante",
+      "changeLogo": "Cambiar logo",
+      "cover": "Foto de portada",
+      "changeCover": "Cambiar portada",
+      "imageError": "Usa una imagen JPG, PNG o WebP.",
+      "name": "Nombre",
+      "typeEs": "Tipo en español",
+      "typeEn": "Tipo en inglés",
+      "address": "Dirección",
+      "hours": "Horario",
+      "closed": "Cerrado",
+      "opens": "Abre",
+      "closes": "Cierra",
+      "days": {
+        "mon": "Lunes",
+        "tue": "Martes",
+        "wed": "Miércoles",
+        "thu": "Jueves",
+        "fri": "Viernes",
+        "sat": "Sábado",
+        "sun": "Domingo"
+      },
+      "whatsapp": "WhatsApp",
+      "whatsappPlaceholder": "Añade el número con prefijo de país",
+      "reviewUrl": "Enlace de reseñas de Google",
+      "reviewUrlPlaceholder": "Pega el enlace de tus reseñas",
+      "taxNoteEs": "Nota de impuestos en español",
+      "taxNoteEn": "Nota de impuestos en inglés",
+      "errors": {
+        "name": "Escribe el nombre del restaurante",
+        "whatsappPhone": "Escribe un número con prefijo de país",
+        "reviewUrl": "El enlace debe empezar por https://",
+        "hoursIncomplete": "{day}: indica apertura y cierre",
+        "hoursOrder": "{day}: el cierre debe ser posterior a la apertura"
+      }
+    },
     "logout": "Cerrar sesión"
   }
 }

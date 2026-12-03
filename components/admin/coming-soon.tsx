@@ -9,7 +9,7 @@ export function ComingSoon({
   children,
 }: {
   /** Clave del título dentro de `admin`. */
-  title: "nav.restaurant" | "soon.qrTitle";
+  title: "soon.qrTitle";
   children?: ReactNode;
 }) {
   const t = useTranslations("admin");

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, CircleAlert, Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -30,6 +30,7 @@ import {
   type DishDraft,
   type DishDraftField,
 } from "@/lib/dish-draft";
+import { ErrorSummary } from "./error-summary";
 import { PanelNotice, useLeaveGuard, usePanelNotice } from "./panel-guard";
 import { PhotoPicker } from "./photo-picker";
 
@@ -192,28 +193,10 @@ function DishFields({
       onSubmit={handleSubmit}
       className={`flex flex-col gap-5 px-4 pt-2 ${dish ? "pb-46" : "pb-37"}`}
     >
-      {errors.length > 0 && (
-        // Resumen de errores (Figma 11:6294).
-        <div
-          ref={summaryRef}
-          role="alert"
-          tabIndex={-1}
-          className="flex gap-2 rounded-lg border border-error bg-surface p-3 text-error"
-        >
-          <CircleAlert
-            aria-hidden="true"
-            size={18}
-            strokeWidth={1.6}
-            absoluteStrokeWidth
-            className="shrink-0"
-          />
-          <ul className="flex min-w-0 flex-col gap-1 text-small font-normal">
-            {errors.map((field) => (
-              <li key={field}>{t(`errors.${field}`)}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <ErrorSummary
+        ref={summaryRef}
+        errors={errors.map((field) => ({ key: field, message: t(`errors.${field}`) }))}
+      />
       <PhotoPicker
         value={draft.image}
         onChange={(image) => update("image", image)}

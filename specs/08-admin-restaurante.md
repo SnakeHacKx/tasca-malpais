@@ -195,7 +195,8 @@ Textos nuevos:
 | `days.mon` … `days.sun` | Lunes … Domingo | Monday … Sunday |
 | `whatsapp` | WhatsApp | WhatsApp |
 | `whatsappPlaceholder` | Añade el número con prefijo de país | Add the number with country code |
-| `reviewUrl` | Enlace de reseña de Google | Google review link |
+| `reviewUrl` | Enlace de reseñas de Google | Google reviews link |
+| `reviewUrlPlaceholder` | Pega el enlace de tus reseñas | Paste your reviews link |
 | `taxNoteEs` | Nota de impuestos en español | Tax note in Spanish |
 | `taxNoteEn` | Nota de impuestos en inglés | Tax note in English |
 | `errors.name` | Escribe el nombre del restaurante | Enter the restaurant name |
@@ -206,7 +207,7 @@ Textos nuevos:
 
 "Guardar cambios" reutiliza `form.save`. Los avisos reutilizan `dishes.saved`, `dishes.saveError` y `dishes.storageFull`.
 
-Vienen de A7 las etiquetas y botones de logo, portada, nombre, dirección, horario y WhatsApp. El texto de `reviewUrl` se confirma contra `15:3592` al implementar. El resto y todo el `en` se revisan al aprobar.
+Vienen de A7 las etiquetas y botones de logo, portada, nombre, dirección, horario y WhatsApp. `reviewUrl` y `reviewUrlPlaceholder` se confirmaron contra `15:3592` al implementar. El resto y todo el `en` se revisan al aprobar.
 
 ## Implementation plan
 
