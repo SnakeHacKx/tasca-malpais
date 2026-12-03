@@ -49,6 +49,18 @@ Todavía no hay tests automáticos.
 | Carta en inglés      | `/en/tasca-malpais`               |
 | Acceso al panel      | `/es/tasca-malpais/admin/login`   |
 
+## Dirección pública (código QR)
+
+El código QR del panel lleva a `<origen>/es/tasca-malpais`. El origen sale de la variable `NEXT_PUBLIC_SITE_URL`; sin ella, de la dirección con la que se abre el panel.
+
+Para fijarla, copia `.env.template` a `.env.local` y escribe la dirección pública:
+
+```bash
+NEXT_PUBLIC_SITE_URL=https://carta.ejemplo.com
+```
+
+La variable se incorpora al compilar: tras cambiarla hay que volver a ejecutar `build` (o reiniciar `dev`). No imprimas un QR generado en `localhost`, porque no abre nada desde otro dispositivo.
+
 ## Cuenta de demo del panel
 
 | Correo                    | Contraseña     |

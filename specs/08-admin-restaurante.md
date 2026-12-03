@@ -11,7 +11,7 @@ Es el cuarto corte del panel. Con las specs 06 y 07 la carta se mantiene desde e
 
 Figma cubierto:
 
-- **A7 `11:6642`:**
+- **A7** `11:6642`**:**
   - Cabecera `11:6643` con título `11:6644`.
   - Logo `11:6647`: sello `11:6648` y "Cambiar logo" `11:6654`.
   - Portada `11:6657`: imagen `11:6659` y "Cambiar portada" `11:6661`.
