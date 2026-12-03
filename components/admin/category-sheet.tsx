@@ -1,12 +1,21 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { Trash2, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TextField } from "@/components/ui/text-field";
-import { getMenuRepository, StorageFullError, type Category, type MenuSnapshot } from "@/lib/data";
+import {
+  CategoryNotEmptyError,
+  getMenuRepository,
+  localizedText,
+  StorageFullError,
+  type Category,
+  type Locale,
+  type MenuSnapshot,
+} from "@/lib/data";
 import {
   draftFromCategory,
   draftToCategory,
@@ -24,25 +33,123 @@ type FormProps = {
   onClose: () => void;
   /** Ya está guardada en el repositorio. */
   onSaved: () => Promise<void>;
+  /** Pide borrar la categoría que se edita. */
+  onDelete: () => void;
 };
 
 /** Hoja para crear o editar una categoría. No está en Figma: sigue los campos de A3. */
 export function CategorySheet({
   open,
   visit,
+  onDeleted,
+  onStale,
   ...form
-}: FormProps & {
+}: Omit<FormProps, "onDelete"> & {
   open: boolean;
   /** Cambia en cada apertura: el formulario parte siempre de lo guardado. */
   visit: number;
+  /** Ya está borrada del repositorio. */
+  onDeleted: () => Promise<void>;
+  /** La carta pintada ya no coincide con la guardada. */
+  onStale: () => Promise<void>;
 }) {
   const titleId = `${useId()}-title`;
+  const { menu, category } = form;
+  const deletion = useDeletion({ menu, category, visit, onDeleted, onStale });
+  // El layout solo deja pasar los idiomas de `routing.locales`.
+  const locale = useLocale() as Locale;
+  const t = useTranslations("admin.dialog");
+  const name = category ? localizedText(category.name, locale) : "";
+  const prompt = open ? deletion.prompt : null;
+  // Un solo diálogo para las dos preguntas: si se desmontara, no devolvería el foco.
+  const notEmpty = prompt?.kind === "notEmpty" ? prompt : null;
 
   return (
-    <BottomSheet open={open} onClose={form.onClose} labelledBy={titleId}>
-      <CategoryForm key={visit} titleId={titleId} {...form} />
-    </BottomSheet>
+    <>
+      {/*
+       * Antes que la hoja: si las dos se cierran a la vez, el diálogo debe soltar primero
+       * el bloqueo del scroll, o la página se quedaría sin poder desplazarse.
+       */}
+      <ConfirmDialog
+        open={prompt !== null}
+        title={t(notEmpty ? "notEmptyTitle" : "deleteTitle", { name })}
+        message={notEmpty ? t("notEmptyMessage", { count: notEmpty.count }) : t("deleteMessage")}
+        cancelLabel={t(notEmpty ? "understood" : "cancel")}
+        confirmLabel={t("confirmDelete")}
+        onCancel={deletion.cancel}
+        onConfirm={notEmpty ? undefined : () => void deletion.confirm()}
+      />
+      <BottomSheet open={open} onClose={form.onClose} labelledBy={titleId}>
+        <CategoryForm key={visit} titleId={titleId} {...form} onDelete={deletion.request} />
+      </BottomSheet>
+    </>
   );
+}
+
+type Prompt = { kind: "confirm" } | { kind: "notEmpty"; count: number };
+
+/** Borrado de la categoría abierta: solo si no tiene platos. */
+function useDeletion({
+  menu,
+  category,
+  visit,
+  onDeleted,
+  onStale,
+}: {
+  menu: MenuSnapshot;
+  category?: Category;
+  visit: number;
+  onDeleted: () => Promise<void>;
+  onStale: () => Promise<void>;
+}) {
+  const { showNotice } = usePanelNotice();
+  /** Diálogo abierto, y en qué apertura de la hoja: en la siguiente ya no vale. */
+  const [state, setState] = useState<(Prompt & { visit: number }) | null>(null);
+  const busyRef = useRef(false);
+
+  /** Platos que tiene ahora: otra pestaña ha podido cambiarlos. */
+  async function countDishes(id: string) {
+    const fresh = await getMenuRepository()
+      .getMenu(menu.restaurant.slug)
+      .catch(() => null);
+    return (fresh ?? menu).dishes.filter((dish) => dish.categoryId === id).length;
+  }
+
+  async function request() {
+    if (!category || busyRef.current) return;
+    busyRef.current = true;
+    const count = await countDishes(category.id);
+    busyRef.current = false;
+    setState(count > 0 ? { kind: "notEmpty", count, visit } : { kind: "confirm", visit });
+  }
+
+  async function confirm() {
+    if (!category || busyRef.current) return;
+    busyRef.current = true;
+    setState(null);
+    try {
+      await getMenuRepository().deleteCategory(category.restaurantId, category.id);
+    } catch (error) {
+      busyRef.current = false;
+      if (error instanceof CategoryNotEmptyError) {
+        // Le han añadido un plato después de preguntar.
+        await onStale().catch(() => {});
+        setState({ kind: "notEmpty", count: await countDishes(category.id), visit });
+      } else {
+        showNotice(error instanceof StorageFullError ? "storageFull" : "saveError");
+      }
+      return;
+    }
+    await onDeleted();
+    busyRef.current = false;
+  }
+
+  return {
+    prompt: state?.visit === visit ? state : null,
+    request: () => void request(),
+    confirm,
+    cancel: () => setState(null),
+  };
 }
 
 function CategoryForm({
@@ -51,6 +158,7 @@ function CategoryForm({
   category,
   onClose,
   onSaved,
+  onDelete,
 }: FormProps & { titleId: string }) {
   const { showNotice } = usePanelNotice();
   const t = useTranslations("admin");
@@ -124,12 +232,23 @@ function CategoryForm({
           onChange={(event) => setDraft((current) => ({ ...current, nameEn: event.target.value }))}
         />
       </div>
-      <div className="relative px-4">
+      <div className="relative flex flex-col gap-1 px-4">
         {/* Dentro de la hoja: el aviso de la pantalla queda tapado por ella. */}
         <PanelNotice />
         <Button type="submit" large>
           {t("form.save")}
         </Button>
+        {category && (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={onDelete}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg text-body font-medium text-primary focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <Trash2 aria-hidden="true" size={18} strokeWidth={1.6} absoluteStrokeWidth />
+            {t("categories.delete")}
+          </button>
+        )}
       </div>
     </form>
   );

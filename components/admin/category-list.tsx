@@ -57,6 +57,12 @@ export function CategoryList({ initial }: { initial: MenuSnapshot }) {
     showNotice("saved");
   }
 
+  async function handleDeleted() {
+    await reload().catch(() => {});
+    sheet.close();
+    showNotice("categoryDeleted");
+  }
+
   return (
     <main>
       {/* Cabecera de pantalla del panel (Figma 11:6580). */}
@@ -133,6 +139,8 @@ export function CategoryList({ initial }: { initial: MenuSnapshot }) {
         category={sheet.category}
         onClose={sheet.close}
         onSaved={handleSaved}
+        onDeleted={handleDeleted}
+        onStale={reload}
       />
     </main>
   );
