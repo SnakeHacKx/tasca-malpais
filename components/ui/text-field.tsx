@@ -8,6 +8,18 @@ export interface FieldControlProps {
   "aria-describedby": string | undefined;
 }
 
+/**
+ * Aspecto de la caja de un control. El anillo interior completa los 2 px del foco sin mover
+ * el texto. Los márgenes de scroll evitan que el campo enfocado quede tapado por la cabecera
+ * o las barras.
+ */
+export const controlClassName = (invalid: boolean) =>
+  `w-full scroll-mt-24 scroll-mb-62 rounded-lg border bg-surface px-3 text-input text-text outline-hidden placeholder:text-text-secondary focus:inset-ring ${
+    invalid
+      ? "border-error focus:inset-ring-error"
+      : "border-border focus:border-primary focus:inset-ring-primary"
+  }`;
+
 /** Etiqueta, control y mensaje de error (Figma 15:3984). */
 export function Field({
   label,
@@ -28,13 +40,7 @@ export function Field({
       </label>
       {children({
         id,
-        // El anillo interior completa los 2 px del foco sin mover el texto. Los márgenes de
-        // scroll evitan que el campo enfocado quede tapado por la cabecera o las barras.
-        className: `w-full scroll-mt-24 scroll-mb-62 rounded-lg border bg-surface px-3 text-input text-text outline-hidden placeholder:text-text-secondary focus:inset-ring ${
-          error
-            ? "border-error focus:inset-ring-error"
-            : "border-border focus:border-primary focus:inset-ring-primary"
-        }`,
+        className: controlClassName(Boolean(error)),
         "aria-invalid": error ? true : undefined,
         "aria-describedby": error ? errorId : undefined,
       })}

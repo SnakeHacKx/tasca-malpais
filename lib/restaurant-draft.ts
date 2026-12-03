@@ -47,6 +47,17 @@ export function draftFromRestaurant(restaurant: Restaurant): RestaurantDraft {
   };
 }
 
+/**
+ * `saved` con las horas que `written` tenía en los días cerrados: no se guardan, pero
+ * vuelven a salir si el día se abre durante la misma visita.
+ */
+export function keepClosedHours(saved: RestaurantDraft, written: RestaurantDraft): RestaurantDraft {
+  return {
+    ...saved,
+    hours: byDay((day) => (saved.hours[day].closed ? written.hours[day] : saved.hours[day])),
+  };
+}
+
 /** `true` si guardar `a` o `b` daría el mismo restaurante. */
 export function isSameRestaurantDraft(a: RestaurantDraft, b: RestaurantDraft): boolean {
   return JSON.stringify(comparable(a)) === JSON.stringify(comparable(b));

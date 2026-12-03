@@ -7,6 +7,7 @@ import { TextField } from "@/components/ui/text-field";
 import {
   getMenuRepository,
   StorageFullError,
+  type DayOfWeek,
   type MenuSnapshot,
   type Restaurant,
 } from "@/lib/data";
@@ -14,13 +15,16 @@ import { useMenu } from "@/lib/data/use-menu";
 import {
   draftFromRestaurant,
   draftToRestaurant,
+  keepClosedHours,
   validateRestaurantDraft,
+  type DayDraft,
   type RestaurantDraft,
   type RestaurantDraftError,
 } from "@/lib/restaurant-draft";
 import { CoverPicker } from "./cover-picker";
 import { ErrorSummary } from "./error-summary";
 import { LogoPicker } from "./logo-picker";
+import { OpeningHoursEditor } from "./opening-hours-editor";
 import { LogoutButton, PanelNotice, usePanelNotice } from "./panel-guard";
 
 type ImageKey = "logo" | "coverImage";
@@ -102,6 +106,17 @@ function RestaurantFields({ restaurant }: { restaurant: Restaurant }) {
     };
   };
 
+  const dayError = (day: DayOfWeek) => {
+    const error = errors.find((candidate) => candidate.field === "hours" && candidate.day === day);
+    return error && message(error);
+  };
+
+  const updateDay = (day: DayOfWeek, changes: Partial<DayDraft>) =>
+    setDraft((current) => ({
+      ...current,
+      hours: { ...current.hours, [day]: { ...current.hours[day], ...changes } },
+    }));
+
   /** Propiedades comunes de un selector de imagen ligado al borrador. */
   const picker = (key: ImageKey) => ({
     value: draft[key],
@@ -122,7 +137,7 @@ function RestaurantFields({ restaurant }: { restaurant: Restaurant }) {
     try {
       await getMenuRepository().saveRestaurant(saved);
       // Los campos muestran lo guardado: sin espacios sobrantes y con el número normalizado.
-      setDraft(draftFromRestaurant(saved));
+      setDraft((current) => keepClosedHours(draftFromRestaurant(saved), current));
       showNotice("saved");
     } catch (error) {
       // Se conserva lo escrito.
@@ -146,6 +161,7 @@ function RestaurantFields({ restaurant }: { restaurant: Restaurant }) {
       <TextField {...field("typeEs", t("typeEs"))} lang="es" autoComplete="off" />
       <TextField {...field("typeEn", t("typeEn"))} lang="en" autoComplete="off" />
       <TextField {...field("address", t("address"))} autoComplete="off" />
+      <OpeningHoursEditor hours={draft.hours} errorFor={dayError} onChange={updateDay} />
       <TextField
         {...field("whatsappPhone", t("whatsapp"))}
         type="tel"
