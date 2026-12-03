@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { Locale, Restaurant } from "@/lib/data";
+import { localizedText, type Locale, type Restaurant } from "@/lib/data";
 import { LanguageSwitcher } from "./language-switcher";
 import { OpenStatus } from "./open-status";
 import { RestaurantSeal } from "./restaurant-seal";
@@ -12,6 +12,8 @@ export function RestaurantHero({
   restaurant: Restaurant;
   locale: Locale;
 }) {
+  const type = localizedText(restaurant.type, locale);
+
   return (
     <header className="relative flex h-60 flex-col justify-end gap-2 p-4">
       <Image
@@ -28,9 +30,9 @@ export function RestaurantHero({
         <LanguageSwitcher slug={restaurant.slug} />
       </div>
       <div className="relative flex items-center gap-3">
-        <RestaurantSeal monogram={restaurant.monogram} className="size-12" />
+        <RestaurantSeal monogram={restaurant.monogram} logo={restaurant.logo} className="size-12" />
         <div className="min-w-0 flex-1 text-surface">
-          <p className="text-caption uppercase">{restaurant.type[locale]}</p>
+          {type && <p className="text-caption uppercase">{type}</p>}
           <h1 className="font-display text-display">{restaurant.name}</h1>
         </div>
       </div>

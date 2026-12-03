@@ -5,6 +5,7 @@
     "name": "Tasca Malpaís",
     "type": { "es": "Tasca", "en": "Tavern" },
     "monogram": "TM",
+    "logo": "/seed/tasca-malpais/logo.png",
     "coverImage": "/seed/tasca-malpais/cover.png",
     "address": "Calle Ficticia 12, Puerto de la Cruz",
     "timezone": "Atlantic/Canary",

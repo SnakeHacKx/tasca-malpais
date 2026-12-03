@@ -32,6 +32,8 @@ export interface Restaurant {
   type: LocalizedText;
   /** Iniciales del sello, p. ej. "TM". */
   monogram: string;
+  /** Ruta o data URL PNG. Si falta, se ve el sello con las iniciales. */
+  logo?: string;
   coverImage: string;
   address: string;
   /** Zona horaria IANA, p. ej. "Atlantic/Canary". */

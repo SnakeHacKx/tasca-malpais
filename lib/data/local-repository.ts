@@ -40,6 +40,15 @@ function isQuotaExceeded(error: unknown): boolean {
   return error instanceof DOMException && error.name === "QuotaExceededError";
 }
 
+/**
+ * Los datos guardados antes de que el seed tuviera logo toman el del seed. El logo no se
+ * puede quitar, así que si falta es que nunca se eligió otro.
+ */
+function withSeedLogo(snapshot: MenuSnapshot, slug: string): MenuSnapshot {
+  snapshot.restaurant.logo ??= SEEDS[slug]?.restaurant.logo;
+  return snapshot;
+}
+
 /** Copia con las listas ordenadas por `order` (sort estable). */
 function normalize(snapshot: MenuSnapshot): MenuSnapshot {
   const copy = structuredClone(snapshot);
@@ -144,7 +153,7 @@ export class LocalMenuRepository implements MenuRepository {
       if (!raw) return null;
       const parsed = JSON.parse(raw) as Partial<StoredMenu> | null;
       if (parsed?.version !== STORAGE_VERSION) return null;
-      return isSnapshot(parsed.snapshot, slug) ? parsed.snapshot : null;
+      return isSnapshot(parsed.snapshot, slug) ? withSeedLogo(parsed.snapshot, slug) : null;
     } catch {
       // JSON roto o storage inaccesible: se ignora y se usa el seed.
       return null;

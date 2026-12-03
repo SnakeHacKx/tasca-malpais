@@ -28,7 +28,12 @@ export function LoginForm({ initial }: { initial: MenuSnapshot }) {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-11 px-4 pt-33.5 pb-8">
       <div className="flex flex-col items-center gap-4 text-center">
-        <RestaurantSeal monogram={restaurant.monogram} className="size-20" large />
+        <RestaurantSeal
+          monogram={restaurant.monogram}
+          logo={restaurant.logo}
+          className="size-20"
+          mountainWidth={40}
+        />
         <p className="text-identity text-text">{restaurant.name}</p>
         <p className="text-small font-normal text-text-secondary uppercase">{t("panel")}</p>
       </div>

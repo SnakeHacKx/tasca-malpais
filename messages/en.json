@@ -154,6 +154,43 @@
       "message": "Coming soon",
       "qrTitle": "QR code"
     },
+    "restaurant": {
+      "logo": "Restaurant logo",
+      "changeLogo": "Change logo",
+      "cover": "Cover photo",
+      "changeCover": "Change cover",
+      "imageError": "Use a JPG, PNG or WebP image.",
+      "name": "Name",
+      "typeEs": "Type in Spanish",
+      "typeEn": "Type in English",
+      "address": "Address",
+      "hours": "Opening hours",
+      "closed": "Closed",
+      "opens": "Opens",
+      "closes": "Closes",
+      "days": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      },
+      "whatsapp": "WhatsApp",
+      "whatsappPlaceholder": "Add the number with country code",
+      "reviewUrl": "Google reviews link",
+      "reviewUrlPlaceholder": "Paste your reviews link",
+      "taxNoteEs": "Tax note in Spanish",
+      "taxNoteEn": "Tax note in English",
+      "errors": {
+        "name": "Enter the restaurant name",
+        "whatsappPhone": "Enter a number with country code",
+        "reviewUrl": "The link must start with https://",
+        "hoursIncomplete": "{day}: enter opening and closing times",
+        "hoursOrder": "{day}: closing time must be after opening time"
+      }
+    },
     "logout": "Sign out"
   }
 }
