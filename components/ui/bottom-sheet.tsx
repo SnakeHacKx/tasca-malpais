@@ -15,9 +15,9 @@ type BottomSheetProps = {
   open: boolean;
   /**
    * Se llama con ×, Esc, arrastre o, si `closeOnBackdrop`, toque en el fondo; el padre
-   * decide cómo cerrar.
+   * decide cómo cerrar. Devuelve `false` si la hoja se queda abierta.
    */
-  onClose: () => void;
+  onClose: () => void | false;
   /** id del título, para aria-labelledby. */
   labelledBy: string;
   /** `false` = tocar el fondo no cierra. Por defecto, `true`. */
@@ -180,8 +180,8 @@ export function BottomSheet({
       const closes =
         distance > dialog.offsetHeight * CLOSE_DISTANCE_RATIO ||
         (distance > 0 && dragVelocity(drag) > CLOSE_VELOCITY);
-      if (closes) onClose();
-      else releaseSheet(dialog);
+      // Si no se cierra, la hoja vuelve a su sitio.
+      if (!closes || onClose() === false) releaseSheet(dialog);
     },
     onPointerCancel: (event) => {
       if (!ref.current || dragRef.current?.pointerId !== event.pointerId) return;
@@ -203,7 +203,11 @@ export function BottomSheet({
       }}
       // El navegador puede cerrar el diálogo aunque se cancele `cancel` (Esc repetido).
       onClose={(event) => {
-        if (open && !event.currentTarget.open) onClose();
+        const dialog = event.currentTarget;
+        if (!open || dialog.open) return;
+        // Se reabre antes de avisar: lo que abra el padre debe quedar por encima.
+        dialog.showModal();
+        onClose();
       }}
       onPointerDown={(event) => {
         pressedBackdropRef.current = isOnBackdrop(event);

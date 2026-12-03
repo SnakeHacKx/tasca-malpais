@@ -1,6 +1,13 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Trash2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
@@ -20,6 +27,7 @@ import {
   draftFromCategory,
   draftToCategory,
   emptyCategoryDraft,
+  isSameCategoryDraft,
   validateCategoryDraft,
   type CategoryDraft,
   type CategoryNameError,
@@ -35,6 +43,8 @@ type FormProps = {
   onSaved: () => Promise<void>;
   /** Pide borrar la categoría que se edita. */
   onDelete: () => void;
+  /** Avisa de si hay cambios sin guardar. */
+  onUnsavedChange: (unsaved: boolean) => void;
 };
 
 /** Hoja para crear o editar una categoría. No está en Figma: sigue los campos de A3. */
@@ -44,7 +54,7 @@ export function CategorySheet({
   onDeleted,
   onStale,
   ...form
-}: Omit<FormProps, "onDelete"> & {
+}: Omit<FormProps, "onDelete" | "onUnsavedChange"> & {
   open: boolean;
   /** Cambia en cada apertura: el formulario parte siempre de lo guardado. */
   visit: number;
@@ -56,6 +66,7 @@ export function CategorySheet({
   const titleId = `${useId()}-title`;
   const { menu, category } = form;
   const deletion = useDeletion({ menu, category, visit, onDeleted, onStale });
+  const discard = useDiscardPrompt(visit, form.onClose);
   // El layout solo deja pasar los idiomas de `routing.locales`.
   const locale = useLocale() as Locale;
   const t = useTranslations("admin.dialog");
@@ -79,11 +90,55 @@ export function CategorySheet({
         onCancel={deletion.cancel}
         onConfirm={notEmpty ? undefined : () => void deletion.confirm()}
       />
-      <BottomSheet open={open} onClose={form.onClose} labelledBy={titleId}>
-        <CategoryForm key={visit} titleId={titleId} {...form} onDelete={deletion.request} />
+      <ConfirmDialog
+        open={open && discard.asking}
+        title={t("discardTitle")}
+        message={t("discardMessage")}
+        cancelLabel={t("keepEditing")}
+        confirmLabel={t("discard")}
+        onCancel={discard.keepEditing}
+        onConfirm={discard.confirm}
+      />
+      <BottomSheet open={open} onClose={discard.requestClose} labelledBy={titleId}>
+        <CategoryForm
+          key={visit}
+          titleId={titleId}
+          {...form}
+          onClose={discard.requestClose}
+          onDelete={deletion.request}
+          onUnsavedChange={discard.setUnsaved}
+        />
       </BottomSheet>
     </>
   );
+}
+
+/** Cerrar la hoja con cambios sin guardar pide confirmación. */
+function useDiscardPrompt(visit: number, close: () => void) {
+  const unsavedRef = useRef(false);
+  /** Apertura de la hoja en la que se está preguntando: en la siguiente ya no vale. */
+  const [askingVisit, setAskingVisit] = useState<number | null>(null);
+  const setUnsaved = useCallback((unsaved: boolean) => {
+    unsavedRef.current = unsaved;
+  }, []);
+
+  return {
+    asking: askingVisit === visit,
+    setUnsaved,
+    /** Devuelve `false` si en vez de cerrar pregunta. */
+    requestClose(): void | false {
+      if (!unsavedRef.current) return close();
+      // Se cierra y se vuelve a abrir: si Esc ha reabierto la hoja, la pregunta quedaría debajo.
+      setAskingVisit(null);
+      setTimeout(() => setAskingVisit(visit));
+      return false;
+    },
+    keepEditing: () => setAskingVisit(null),
+    confirm() {
+      setAskingVisit(null);
+      close();
+    },
+  };
 }
 
 type Prompt = { kind: "confirm" } | { kind: "notEmpty"; count: number };
@@ -159,13 +214,18 @@ function CategoryForm({
   onClose,
   onSaved,
   onDelete,
+  onUnsavedChange,
 }: FormProps & { titleId: string }) {
   const { showNotice } = usePanelNotice();
   const t = useTranslations("admin");
   // `category` no cambia mientras la hoja está abierta: cada apertura monta otro formulario.
-  const [draft, setDraft] = useState<CategoryDraft>(() =>
+  /** Lo guardado al abrir la hoja. */
+  const [initialDraft] = useState<CategoryDraft>(() =>
     category ? draftFromCategory(category) : emptyCategoryDraft(),
   );
+  const [draft, setDraft] = useState(initialDraft);
+  const unsaved = !isSameCategoryDraft(draft, initialDraft);
+  useLayoutEffect(() => onUnsavedChange(unsaved), [unsaved, onUnsavedChange]);
   /** Fallo del último intento de guardar. */
   const [error, setError] = useState<CategoryNameError | null>(null);
   const savingRef = useRef(false);

@@ -1,6 +1,6 @@
 # SPEC 07 — Panel: categorías
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02, SPEC 05, SPEC 06
 > **Date:** 2026-12-02
 > **Objective:** Quien gestiona el restaurante crea, renombra, reordena y borra las categorías de la carta desde el panel, y la carta pública lo refleja.
@@ -116,6 +116,8 @@ interface CategoryDraft {
 type CategoryNameError = "required" | "duplicate";
 function emptyCategoryDraft(): CategoryDraft;
 function draftFromCategory(category: Category): CategoryDraft;
+/** `true` si guardar `a` o `b` daría la misma categoría. */
+function isSameCategoryDraft(a: CategoryDraft, b: CategoryDraft): boolean;
 /** Sin espacios en los extremos, en minúsculas y sin acentos. */
 function normalizeCategoryName(name: string): string;
 /** `null` si vale. `editingId` se excluye al buscar duplicados. */
@@ -146,6 +148,7 @@ app/[locale]/[restaurant]/admin/(panel)/categorias/page.tsx   lista en lugar de 
 components/admin/{category-list,category-row,category-sheet}.tsx   (nuevos)
 components/admin/use-drag-reorder.ts   (nuevo)
 components/ui/confirm-dialog.tsx       variante de un solo botón
+components/ui/bottom-sheet.tsx         puede quedarse abierta al pedir cerrarla
 components/admin/panel-guard.tsx       aviso "Categoría borrada"
 components/admin/coming-soon.tsx       sin "nav.categories"
 components/admin/dish-list.tsx         nombre de categoría con respaldo

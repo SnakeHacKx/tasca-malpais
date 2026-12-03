@@ -18,6 +18,11 @@ export function draftFromCategory(category: Category): CategoryDraft {
   return { nameEs: category.name.es, nameEn: category.name.en };
 }
 
+/** `true` si guardar `a` o `b` daría la misma categoría. */
+export function isSameCategoryDraft(a: CategoryDraft, b: CategoryDraft): boolean {
+  return a.nameEs.trim() === b.nameEs.trim() && a.nameEn.trim() === b.nameEn.trim();
+}
+
 /** Sin espacios en los extremos, en minúsculas y sin acentos. La "ñ" es otra letra y se conserva. */
 export function normalizeCategoryName(name: string): string {
   return name
