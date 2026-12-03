@@ -1,10 +1,9 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCategoryCount } from "@/components/menu/menu-section";
-import { buttonClassName } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import {
   getMenuRepository,
@@ -54,11 +53,19 @@ export function DishList({ initial }: { initial: MenuSnapshot }) {
           {t("dishes.viewMenu")}
           <ExternalLink aria-hidden="true" size={16} strokeWidth={1.6} absoluteStrokeWidth />
         </Link>
+        {/* "Nuevo plato" se usa poco: un icono en la cabecera, sin nada fijo sobre la lista. */}
+        <Link
+          href={`/${menu.restaurant.slug}/admin/platos/nuevo`}
+          aria-label={t("dishes.newDish")}
+          title={t("dishes.newDish")}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Plus aria-hidden="true" size={20} strokeWidth={1.6} absoluteStrokeWidth />
+        </Link>
       </header>
       {/* Hasta leer el repositorio no se pinta: se guardaría sobre los datos del seed. */}
       {ready && (
-        // El margen inferior deja el último plato por encima del botón y del aviso fijos.
-        <div className="flex flex-col gap-6 px-4 pt-2 pb-38">
+        <div className="flex flex-col gap-6 px-4 pt-2 pb-6">
           {sections.map(({ category, dishes }) => (
             <DishSection
               key={category.id}
@@ -71,15 +78,9 @@ export function DishList({ initial }: { initial: MenuSnapshot }) {
           ))}
         </div>
       )}
-      {/* Acciones de la lista (Figma 11:6152), justo encima de la barra inferior. */}
-      <div className="fixed inset-x-0 bottom-20 z-20 mx-auto w-full max-w-lg bg-bg px-4 pt-3 pb-4">
+      {/* El aviso flota justo encima de la barra inferior, sin ocupar sitio. */}
+      <div className="fixed inset-x-0 bottom-23 z-20 mx-auto w-full max-w-lg">
         <PanelNotice />
-        <Link
-          href={`/${menu.restaurant.slug}/admin/platos/nuevo`}
-          className={buttonClassName("primary")}
-        >
-          {t("dishes.newDish")}
-        </Link>
       </div>
     </main>
   );
