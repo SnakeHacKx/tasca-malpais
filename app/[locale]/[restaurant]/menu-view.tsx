@@ -21,6 +21,8 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { isDishVisible } from "@/lib/allergen-filter";
 import { localizedText, type Locale, type MenuSnapshot } from "@/lib/data";
 import { useMenu } from "@/lib/data/use-menu";
+import { menuTitle } from "@/lib/document-title";
+import { useDocumentTitle } from "@/lib/use-document-title";
 
 /** Carta pública: pinta el menú del repositorio, empezando por el snapshot del servidor. */
 export function MenuView({ initial }: { initial: MenuSnapshot }) {
@@ -28,6 +30,7 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
   // El layout solo deja pasar los idiomas de `routing.locales`.
   const locale = useLocale() as Locale;
   const t = useTranslations("menu");
+  useDocumentTitle(menuTitle(menu.restaurant.name, locale));
   // Prefijo único: Next conserva oculta la carta del otro idioma al cambiar de ruta.
   const idPrefix = useId();
   const detailTitleId = `${idPrefix}dish-title`;

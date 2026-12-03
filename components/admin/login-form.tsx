@@ -2,19 +2,24 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CircleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { RestaurantSeal } from "@/components/menu/restaurant-seal";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useRouter } from "@/i18n/navigation";
 import { DEMO_CREDENTIALS, getAuthRepository } from "@/lib/auth";
 import { useSession } from "@/lib/auth/use-session";
-import type { MenuSnapshot } from "@/lib/data";
+import type { Locale, MenuSnapshot } from "@/lib/data";
 import { useMenu } from "@/lib/data/use-menu";
+import { adminTitle } from "@/lib/document-title";
+import { useDocumentTitle } from "@/lib/use-document-title";
 
 /** Pantalla de acceso al panel (Figma A1 11:5959; con error, 11:5982). */
 export function LoginForm({ initial }: { initial: MenuSnapshot }) {
   const { restaurant } = useMenu(initial).menu;
+  // El layout solo deja pasar los idiomas de `routing.locales`.
+  const locale = useLocale() as Locale;
+  useDocumentTitle(adminTitle(restaurant.name, locale));
   const { status } = useSession(restaurant.id);
   const router = useRouter();
   const t = useTranslations("admin");

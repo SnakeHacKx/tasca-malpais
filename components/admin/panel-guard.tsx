@@ -11,13 +11,17 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Toast } from "@/components/ui/toast";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { getAuthRepository } from "@/lib/auth";
 import { useSession } from "@/lib/auth/use-session";
+import type { Locale, MenuSnapshot } from "@/lib/data";
+import { useMenu } from "@/lib/data/use-menu";
+import { adminTitle } from "@/lib/document-title";
+import { useDocumentTitle } from "@/lib/use-document-title";
 import { BottomNav, type GuardNavigation } from "./bottom-nav";
 
 const NOTICE_MS = 3000;
@@ -54,17 +58,17 @@ const LeaveGuardContext = createContext<LeaveGuardApi | null>(null);
  * comprueba no se ve nada, y sin sesión se va al login.
  */
 export function PanelGuard({
-  restaurantId,
-  slug,
+  initial,
   children,
 }: {
-  restaurantId: string;
-  slug: string;
+  initial: MenuSnapshot;
   children: ReactNode;
 }) {
+  const { id: restaurantId, slug } = initial.restaurant;
   const { status } = useSession(restaurantId);
   const router = useRouter();
   const notices = useNoticeState();
+  usePanelTitle(initial, notices.notice);
   const { leaveGuard, pending, cancelLeave, confirmLeave } = useLeaveGuardState();
   const tDialog = useTranslations("admin.dialog");
   const loginPath = `/${slug}/admin/login`;
@@ -101,6 +105,22 @@ export function PanelGuard({
       </NoticeContext>
     </SignOutContext>
   );
+}
+
+/** Título de la pestaña con el nombre guardado del restaurante. */
+function usePanelTitle(initial: MenuSnapshot, notice: NoticeApi["notice"]) {
+  const { menu, reload } = useMenu(initial);
+  const pathname = usePathname();
+  // El layout solo deja pasar los idiomas de `routing.locales`.
+  const locale = useLocale() as Locale;
+
+  // El armazón no se desmonta entre pantallas: se relee al cambiar de una a otra y tras
+  // cada aviso, que es cuando se ha podido guardar otro nombre.
+  useEffect(() => {
+    reload().catch(() => {});
+  }, [reload, pathname, notice]);
+
+  useDocumentTitle(adminTitle(menu.restaurant.name, locale));
 }
 
 /** El aviso vive en el armazón para sobrevivir al paso de una pantalla a otra. */
