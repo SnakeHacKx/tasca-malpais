@@ -1,10 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { useTranslations } from "next-intl";
 
 /** `id` es el de la sección en el DOM. */
 export type CategoryTab = { id: string; label: string };
+
+export type CategoryTabsHandle = {
+  /** Id de la sección que se está leyendo, o `null` si la barra aún no está pegada arriba. */
+  readingId: () => string | null;
+  /** Lleva sin animación a una sección y deja activa su pestaña. */
+  jumpTo: (id: string) => void;
+};
 
 /** Interacciones que indican que quien lee vuelve a desplazarse por su cuenta. */
 const USER_INPUT_EVENTS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
@@ -17,7 +31,15 @@ const scrollBehavior = (): ScrollBehavior =>
  * categoría (maestro 15:3916). La pestaña activa sigue al scroll y al pulsarla se
  * desplaza hasta su sección. Su alto es `--menu-bar-height`.
  */
-export function CategoryTabs({ items, action }: { items: CategoryTab[]; action: ReactNode }) {
+export function CategoryTabs({
+  items,
+  action,
+  ref,
+}: {
+  items: CategoryTab[];
+  action: ReactNode;
+  ref?: Ref<CategoryTabsHandle>;
+}) {
   const t = useTranslations("menu");
   const barRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -92,13 +114,22 @@ export function CategoryTabs({ items, action }: { items: CategoryTab[]; action: 
       left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
       behavior: scrollBehavior(),
     });
-  }, [active]);
+    // `items.length`: al filtrar, la pestaña activa puede cambiar de sitio.
+  }, [active, items.length]);
 
-  const select = (id: string) => {
+  const select = (id: string, behavior = scrollBehavior()) => {
     pinnedRef.current = true;
     setSelected(id);
-    document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+    document.getElementById(id)?.scrollIntoView({ behavior, block: "start" });
   };
+
+  useImperativeHandle(ref, () => ({
+    readingId() {
+      const bar = barRef.current;
+      return bar && bar.getBoundingClientRect().top <= 0 ? (active ?? null) : null;
+    },
+    jumpTo: (id) => select(id, "instant"),
+  }));
 
   return (
     <div

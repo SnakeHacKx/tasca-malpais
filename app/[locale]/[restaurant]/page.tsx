@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getMenuRepository, listRestaurantSlugs } from "@/lib/data";
+import { menuTitle } from "@/lib/document-title";
 import { routing } from "@/i18n/routing";
 import { MenuView } from "./menu-view";
 
@@ -13,6 +15,13 @@ export async function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
     slugs.map((restaurant) => ({ locale, restaurant })),
   );
+}
+
+export async function generateMetadata({ params }: { params: Props["params"] }): Promise<Metadata> {
+  const { locale, restaurant } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const menu = await getMenuRepository().getMenu(restaurant);
+  return menu ? { title: menuTitle(menu.restaurant.name, locale) } : {};
 }
 
 export default function RestaurantPage({ params }: Props) {

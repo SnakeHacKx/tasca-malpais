@@ -1,4 +1,8 @@
 {
+  "meta": {
+    "menuTitle": "{name} · Menu",
+    "adminTitle": "Admin · {name}"
+  },
   "menu": {
     "hours": {
       "open": "Open today · {open} to {close}",

@@ -18,7 +18,6 @@ const baskervville = Baskervville({
 });
 
 export const metadata: Metadata = {
-  title: "Tasca Malpaís",
   description: "Carta digital",
 };
 

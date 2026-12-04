@@ -49,7 +49,7 @@ export function DishRow({
               onChange={onAvailabilityChange}
               // Por encima del enlace de la fila. Al enfocarlo, no queda tapado por el botón,
               // el aviso y la barra (232 px).
-              className="relative z-10 scroll-mb-58"
+              className="relative z-10 scroll-mb-36"
             />
           </div>
         </div>
@@ -58,7 +58,7 @@ export function DishRow({
       <Link
         href={href}
         aria-label={name}
-        className="absolute inset-0 scroll-mb-58 rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
+        className="absolute inset-0 scroll-mb-36 rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
       />
     </article>
   );

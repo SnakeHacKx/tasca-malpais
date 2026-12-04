@@ -11,13 +11,17 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Toast } from "@/components/ui/toast";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { getAuthRepository } from "@/lib/auth";
 import { useSession } from "@/lib/auth/use-session";
+import type { Locale, MenuSnapshot } from "@/lib/data";
+import { useMenu } from "@/lib/data/use-menu";
+import { adminTitle } from "@/lib/document-title";
+import { useDocumentTitle } from "@/lib/use-document-title";
 import { BottomNav, type GuardNavigation } from "./bottom-nav";
 
 const NOTICE_MS = 3000;
@@ -55,17 +59,17 @@ const LeaveGuardContext = createContext<LeaveGuardApi | null>(null);
  * comprueba no se ve nada, y sin sesión se va al login.
  */
 export function PanelGuard({
-  restaurantId,
-  slug,
+  initial,
   children,
 }: {
-  restaurantId: string;
-  slug: string;
+  initial: MenuSnapshot;
   children: ReactNode;
 }) {
+  const { id: restaurantId, slug } = initial.restaurant;
   const { status } = useSession(restaurantId);
   const router = useRouter();
   const notices = useNoticeState();
+  usePanelTitle(initial, notices.notice);
   const { leaveGuard, pending, cancelLeave, confirmLeave } = useLeaveGuardState();
   const tDialog = useTranslations("admin.dialog");
   const loginPath = `/${slug}/admin/login`;
@@ -102,6 +106,22 @@ export function PanelGuard({
       </NoticeContext>
     </SignOutContext>
   );
+}
+
+/** Título de la pestaña con el nombre guardado del restaurante. */
+function usePanelTitle(initial: MenuSnapshot, notice: NoticeApi["notice"]) {
+  const { menu, reload } = useMenu(initial);
+  const pathname = usePathname();
+  // El layout solo deja pasar los idiomas de `routing.locales`.
+  const locale = useLocale() as Locale;
+
+  // El armazón no se desmonta entre pantallas: se relee al cambiar de una a otra y tras
+  // cada aviso, que es cuando se ha podido guardar otro nombre.
+  useEffect(() => {
+    reload().catch(() => {});
+  }, [reload, pathname, notice]);
+
+  useDocumentTitle(adminTitle(menu.restaurant.name, locale));
 }
 
 /** El aviso vive en el armazón para sobrevivir al paso de una pantalla a otra. */
@@ -142,6 +162,26 @@ export function PanelNotice() {
   return (
     <div role="status" className="pointer-events-none absolute inset-x-0 bottom-full px-4">
       {notice && <Toast tone={NOTICES[notice.key].tone}>{t(NOTICES[notice.key].message)}</Toast>}
+    </div>
+  );
+}
+
+/**
+ * Acción fija de un formulario (Figma 11:6267 y 11:6684), justo encima de la barra
+ * inferior. Solo existe mientras `visible`; el aviso flota encima de ella o, sin ella,
+ * sobre la barra inferior.
+ */
+export function PanelActionBar({ visible, children }: { visible: boolean; children: ReactNode }) {
+  return (
+    <div
+      className={`fixed inset-x-0 z-20 mx-auto w-full max-w-lg ${visible ? "bottom-20" : "bottom-23"}`}
+    >
+      <PanelNotice />
+      {visible && (
+        <div className="border-t border-border bg-bg px-4 py-2 transition-[opacity,translate] duration-200 motion-reduce:transition-none starting:translate-y-4 starting:opacity-0">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
