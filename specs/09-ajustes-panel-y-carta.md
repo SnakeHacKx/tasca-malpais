@@ -1,6 +1,6 @@
 # SPEC 09 — Ajustes del panel y de la carta
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 04, SPEC 06, SPEC 08
 > **Date:** 2026-12-03
 > **Objective:** Las acciones del panel solo ocupan pantalla cuando sirven, cada pestaña del navegador dice si es la carta o la administración, y filtrar la carta no pierde el sitio de lectura.

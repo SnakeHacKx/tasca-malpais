@@ -36,7 +36,8 @@ function writeStored(slug: string, excluded: AllergenId[]) {
  */
 export function useAllergenFilter(slug: string) {
   const [{ excluded, draft }, setState] = useState<FilterState>({ excluded: [], draft: [] });
-  const scrollTopRef = useRef(false);
+  /** Lo pedido junto con el último cambio de filtro, pendiente de que la carta se repinte. */
+  const afterChangeRef = useRef<(() => void) | undefined>(undefined);
 
   // Se lee tras montar, no en el render: el HTML prerenderizado no conoce el filtro.
   // También al volver a una carta que Next conservaba oculta, por si cambió en otro idioma.
@@ -51,17 +52,16 @@ export function useAllergenFilter(slug: string) {
     return () => clearTimeout(timer);
   }, [slug]);
 
-  // Al cambiar el filtro cambian la cabecera y la carta: se vuelve arriba. En un efecto,
-  // para que ocurra después de que la hoja desbloquee el scroll y restaure su posición.
+  // En un efecto: se ejecuta con la cabecera y la carta ya repintadas con el filtro nuevo.
   useEffect(() => {
-    if (!scrollTopRef.current) return;
-    scrollTopRef.current = false;
-    window.scrollTo({ top: 0, behavior: "instant" });
+    const afterChange = afterChangeRef.current;
+    afterChangeRef.current = undefined;
+    afterChange?.();
   }, [excluded]);
 
-  /** Cambia el filtro activo, lo guarda y pide volver arriba. */
-  const commit = (next: AllergenId[]) => {
-    scrollTopRef.current = true;
+  /** Cambia el filtro activo y lo guarda. */
+  const commit = (next: AllergenId[], afterChange?: () => void) => {
+    afterChangeRef.current = afterChange;
     writeStored(slug, next);
     setState({ excluded: next, draft: next });
   };
@@ -82,11 +82,12 @@ export function useAllergenFilter(slug: string) {
     clearDraft() {
       setDraft(() => []);
     },
-    apply() {
-      if (!isSame(draft, excluded)) commit(draft);
+    /** `afterChange` solo se ejecuta si el filtro cambia, con la carta ya repintada. */
+    apply(afterChange?: () => void) {
+      if (!isSame(draft, excluded)) commit(draft, afterChange);
     },
-    remove() {
-      commit([]);
+    remove(afterChange?: () => void) {
+      commit([], afterChange);
     },
   };
 }

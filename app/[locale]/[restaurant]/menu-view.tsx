@@ -1,13 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ActiveFilterBanner } from "@/components/menu/active-filter-banner";
 import {
   AllergenFilterButton,
   AllergenFilterSheet,
 } from "@/components/menu/allergen-filter-sheet";
-import { CategoryTabs } from "@/components/menu/category-tabs";
+import { CategoryTabs, type CategoryTabsHandle } from "@/components/menu/category-tabs";
 import { CompactHeader } from "@/components/menu/compact-header";
 import { DishDetail } from "@/components/menu/dish-detail";
 import { MenuSection } from "@/components/menu/menu-section";
@@ -56,9 +56,9 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
   const excluded = new Set(filter.excluded);
   const filtering = excluded.size > 0;
 
+  const categories = [...menu.categories].sort((a, b) => a.order - b.order);
   // Las categorías sin platos visibles no se muestran.
-  const sections = [...menu.categories]
-    .sort((a, b) => a.order - b.order)
+  const sections = categories
     .map((category) => ({
       id: `${idPrefix}${category.id}`,
       category,
@@ -68,6 +68,28 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
     }))
     .filter(({ dishes }) => dishes.length > 0);
 
+  const tabsRef = useRef<CategoryTabsHandle>(null);
+
+  /**
+   * Ejecuta un cambio de filtro sin perder el sitio: vuelve a la sección que se leía, a la
+   * siguiente con platos o a la anterior. Desde la portada, o sin secciones, va arriba.
+   */
+  const keepingPlace = (change: (afterChange: () => void) => void) => {
+    const reading = tabsRef.current?.readingId() ?? null;
+    const index = categories.findIndex(({ id }) => `${idPrefix}${id}` === reading);
+    const candidates =
+      index < 0 ? [] : [...categories.slice(index), ...categories.slice(0, index).reverse()];
+    change(() => {
+      // Con la carta ya repintada, solo están en el DOM las categorías con platos visibles.
+      const target = candidates
+        .map(({ id }) => `${idPrefix}${id}`)
+        .find((id) => document.getElementById(id));
+      if (target) tabsRef.current?.jumpTo(target);
+      else window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  };
+  const removeFilter = () => keepingPlace(filter.remove);
+
   return (
     <div className="mx-auto w-full max-w-lg flex-1">
       {filtering ? (
@@ -75,10 +97,11 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
       ) : (
         <RestaurantHero restaurant={menu.restaurant} locale={locale} />
       )}
-      {filtering && <ActiveFilterBanner excluded={filter.excluded} onRemove={filter.remove} />}
+      {filtering && <ActiveFilterBanner excluded={filter.excluded} onRemove={removeFilter} />}
       {/* Con filtro, la barra sigue aunque no quede ningún plato: lleva su botón. */}
       {(sections.length > 0 || filtering) && (
         <CategoryTabs
+          ref={tabsRef}
           items={sections.map(({ id, category }) => ({
             id,
             label: localizedText(category.name, locale),
@@ -103,7 +126,7 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
             ))}
           </div>
         ) : filtering && menu.dishes.length > 0 ? (
-          <NoResults onRemove={filter.remove} />
+          <NoResults onRemove={removeFilter} />
         ) : (
           <p className="px-4 py-8 text-center text-body text-text-secondary">{t("empty")}</p>
         )}
@@ -136,8 +159,8 @@ export function MenuView({ initial }: { initial: MenuSnapshot }) {
           onToggle={filter.toggleDraft}
           onClear={filter.clearDraft}
           // El filtro se aplica ya cerrada la hoja: antes, volver atrás desharía el
-          // salto al principio de la carta.
-          onApply={() => filterSheet.close(filter.apply)}
+          // salto a la sección que se leía.
+          onApply={() => filterSheet.close(() => keepingPlace(filter.apply))}
           onClose={closeFilter}
         />
       </BottomSheet>
